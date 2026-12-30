@@ -12,6 +12,7 @@
 import { Group, Mesh, PlaneGeometry, ShaderMaterial, AdditiveBlending } from 'three';
 import type { Key, Moment } from '../../data/moments';
 import { ease, LINE, paced, trackOf, wayAt } from '../../lib/moment';
+import { watch } from '../../lib/watch';
 import { Actor, type Block, type MarkData, type View } from '../actor';
 import type { ActorName } from '../score';
 import { clamp, follow, mix } from '../shared/motion';
@@ -113,7 +114,12 @@ export abstract class Living extends Actor {
   /** Shows the values in `now`, and the small layer on top of them. */
   protected abstract show(moment: Moment, view: View): void;
 
-  override setMarks(marks: MarkData[]) { super.setMarks(marks); this.first = true; this.shown.block = null; }
+  override setMarks(marks: MarkData[]) {
+    super.setMarks(marks); this.first = true; this.shown.block = null;
+    this.unwatch.forEach((f) => f());
+    this.unwatch = this.blocks.map((b) => watch({ name: `${this.name} ${b.el.dataset.act ?? b.el.closest<HTMLElement>('section')?.dataset.act ?? ''}`, el: b.el, progress: () => this.passed(b, innerHeight) }));
+  }
+  private unwatch: (() => void)[] = [];
 
   /* ---------- which block ---------- */
 

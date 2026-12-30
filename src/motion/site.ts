@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { hasChosen, setSound } from '../audio/sound';
 import { mood, resetScore } from '../stage/score';
 import type { Stage } from '../stage';
+import { watched } from '../lib/watch';
 import { startCursor } from './cursor';
 import { startForm } from './form';
 import { isReduced } from './preference';
@@ -22,6 +23,9 @@ const extras: Record<string, () => Promise<{ default: () => void | (() => void) 
   automation: () => import('./pages/automation'),
   ayam: () => import('./pages/ayam'),
 };
+
+/** `?debug=scroll`: names and percentages of everything the scroll moves (src/motion/debug.ts). It stays on until the page is loaded again without it. */
+const debugging = new URLSearchParams(location.search).get('debug') === 'scroll';
 
 const root = document.documentElement;
 let lenis: Lenis | null = null;
@@ -163,7 +167,7 @@ async function build() {
   if (!stage) mood.dark = 1;
   const finish = loading ? runLoader() : null;
   if (loading) lockScroll(true);
-  const [extra, sequences] = await Promise.all([extras[name]?.(), document.querySelector('[data-seq]') ? import('./sequences') : null, document.fonts.ready]);
+  const [extra, sequences] = await Promise.all([extras[name]?.(), document.querySelector('[data-seq]') ? import('./sequences') : null, document.fonts.ready, debugging ? import('./debug').then((d) => d.debug()) : null]);
   if (mine !== visit) return;
 
   const shown = stage ? Promise.resolve(showStage()) : startStage().then(showStage), ready = shown.then((s) => s.ready), all = shown.then((s) => s.all);
@@ -221,5 +225,8 @@ document.addEventListener('astro:page-load', build);
 document.addEventListener('motion:change', build);
 startCursor();
 
-declare global { interface Window { __stage?: () => Stage | null } }
-if (import.meta.env.DEV || new URLSearchParams(location.search).has('stage')) window.__stage = () => stage;
+declare global { interface Window { __stage?: () => Stage | null; __scroll?: () => { name: string; el: Element; progress: number }[] } }
+if (import.meta.env.DEV || debugging || new URLSearchParams(location.search).has('stage')) {
+  window.__stage = () => stage;
+  window.__scroll = () => [...watched].map((w) => ({ name: w.name, el: w.el, progress: w.progress() }));
+}

@@ -5,6 +5,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { paced, trackOf } from '../../lib/moment';
+import { watch } from '../../lib/watch';
 import { phone } from '../tokens';
 
 export const part = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
@@ -51,6 +52,7 @@ export function scrub(el: Element, draw: (p: number) => void, way: Way = {}) {
   const reach = ScrollTrigger.create({ trigger, start: from, end: () => (trigger.matches('.seq') || own ? reaches(trigger, to) : over(trigger, from, to)), onUpdate: (t) => at(t.progress) });
   again.add(() => draw((last = part(scrollY, reach.start, reach.end))));
   finals.add(() => draw(1));
+  undo.add(watch({ name: (el.closest<HTMLElement>('[data-seq]') ?? (el as HTMLElement)).dataset.seq ?? 'steps', el: trigger, progress: () => last }));
 }
 /** Runs each frame while the element is on screen. Meanwhile it carries data-alive, so that animations in CSS rest with it. */
 export function alive(el: Element, frame: (seconds: number, dt: number) => void) {
@@ -65,6 +67,7 @@ export function tracked(track: HTMLElement, draw: (p: number) => void, pace = fa
   if (pace) { draw(paced(track)); let last = -1; alive(track, () => { const p = paced(track); if (p !== last) draw((last = p)); }); }
   else { const go = () => draw(trackOf(track)); ScrollTrigger.create({ trigger: track, start: 'top bottom', end: 'bottom top', onUpdate: go, onToggle: go }); again.add(go); go(); }
   finals.add(() => draw(1));
+  undo.add(watch({ name: track.closest<HTMLElement>('[data-seq]')?.dataset.seq ?? 'track', el: track, progress: () => (pace ? paced(track) : trackOf(track)) }));
 }
 /** Words that take turns: `.captions` holds them, and the one with data-active is seen. */
 export function captions(el: ParentNode) {
