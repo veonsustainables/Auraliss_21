@@ -2,7 +2,7 @@
 
 ## Now (fix brief 3, 29 December 2026)
 
-Nothing waits for them any more. The text scrolls normally, and each of them stands beside the block that is being read, scrolls with it, and does **one** calm thing that belongs to its heading. The action is spread over the whole time the block is on the screen.
+Each of them stands beside the block that is being read and does **one** calm thing that belongs to its heading. The action begins when he or she can be seen and is played while the section holds, together with everything else there ([timing.md](timing.md)).
 
 When the next block has a place of its own, Zyren walks there and Ayam bounces. Nobody is ever in two places: the next one is taken as soon as the last one has gone behind the header.
 

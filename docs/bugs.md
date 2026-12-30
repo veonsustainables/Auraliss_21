@@ -1,3 +1,16 @@
+# Scroll timing, 30 December 2026 (tag `before-timing`)
+
+Why everything was over too early, with numbers before and after, is in [timing.md](timing.md). Bugs that were found on the way:
+
+| Seen | Cause | Repair |
+|---|---|---|
+| Products, "Same moment, two points of view": the title was gone for a moment in the middle | Two copies of it faded out before the one in the middle faded in | The left one stays where it is and turns white |
+| Products, the six cards at 1536x730: the card that is lifted covered the title | In a low window the cards stood too high | They stand lower there |
+| Six titles went under the header in low laptop windows ("Listen in", "The work and the decision", "Every question leads to another", "Before and after", "Which one first?", Ayam and Zyren on Agents) | Their sections are a little higher than the window | A little less room inside them, only in low windows |
+| Zyren's walk: the title scrolled away while she walked | It stood above the part that holds | It stays above her, in one line, until she lets go |
+| Services, "Which one first?": the last line stayed dim until the very end | It waited for the last row to land | It lights up while the last row lands |
+| Research: every second question stood on the other side | The styles counted sections, and they now have a box around them | They have a class |
+
 # The website on a phone, 30 December 2026 (tag `before-mobile`)
 
 What was wrong on every page is in [mobile.md](mobile.md). Bugs that were found on the way:

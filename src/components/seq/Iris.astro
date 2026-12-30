@@ -5,7 +5,7 @@ import '../../styles/sequences.css';
 
 <div class="iris" data-seq="iris" aria-hidden="true">
   <div class="shutter"></div>
-  <div class="finder"><i></i><i></i><i></i><i></i><span data-time>00:00:00:00</span></div>
+  <div class="finder"><i></i><i></i><i></i><i></i><span data-clock>00:00:00:00</span></div>
 </div>
 
 <style>
@@ -17,7 +17,8 @@ import '../../styles/sequences.css';
   .finder i:nth-child(2) { right: 0; top: 0; rotate: 90deg; }
   .finder i:nth-child(3) { right: 0; bottom: 0; rotate: 180deg; }
   .finder i:nth-child(4) { left: 0; bottom: 0; rotate: 270deg; }
-  .finder span { position: absolute; left: 50%; bottom: 0; translate: -50% 50%; padding: 0 var(--s3); font-size: var(--size-small); font-variant-numeric: tabular-nums; color: var(--turquoise-25); white-space: nowrap; }
+  /* It counts while the shutter is small. Before it reaches the words it is gone. */
+  .finder span { opacity: var(--clock, 1); background: var(--black); position: absolute; left: 50%; bottom: 0; translate: -50% 50%; padding: 0 var(--s3); font-size: var(--size-small); font-variant-numeric: tabular-nums; color: var(--turquoise-25); white-space: nowrap; }
   /* The scene of a phone is not as high as its screen, so there is nothing for a shutter to open. */
   @media (max-width: 63.99rem) { .iris { display: none; } }
 </style>

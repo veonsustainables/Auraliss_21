@@ -9,11 +9,11 @@ Both are real 3D models, written in Three.js code and modelled after the picture
 
 ## They travel with the text
 
-- The text scrolls normally. Each of them has an empty **place** beside a block of text (`src/components/Figure.astro`) and scrolls with it. Nothing waits for them.
+- The text scrolls normally. Each of them has an empty **place** beside a block of text (`src/components/Figure.astro`) and scrolls with it. While their section holds, they hold with it.
 - `data-act="home/about"` on a block says which action belongs to it. The actions are in `src/data/moments.ts`: **one calm action for each block**, with a pose before, the action, and a pose after.
 - The block nearest to the reading line (the middle of the window, on phones a little lower beside a picture) decides. Another one takes over only when it is nearer by 6 percent of the window, so nothing can flip back and forth between two.
 - When the next block has its own place, Zyren walks there and Ayam bounces, or they step in from the side or from further back. Nobody is ever in two places.
-- How far the block has passed is spread over the whole time it is on the screen (`passed` in `living.ts`).
+- How far an action has come is the same number the rest of the section moves by (`src/lib/timing.ts`): 0 until they can be seen, 12 % when the section begins to hold, 100 % when it lets go. The pose is there at most 0.3 s later.
 
 ## Why nothing can jump
 

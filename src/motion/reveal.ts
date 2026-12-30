@@ -15,10 +15,10 @@ import { ease, phone, time } from './tokens';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-/** From where to where something comes in, as scroll positions: from the lower edge of the window up to a quarter of its height, or until its section holds. */
+/** From where to where something comes in, as scroll positions: from the lower edge of the window a fifth of its height upward, or until its section holds. */
 function way(el: Element): [number, number] {
   const H = innerHeight, top = topOf(el), hold = holdOf(el), before = Math.max(0, ...everyUnit().filter((u) => u.pin && u !== hold && !u.el.contains(el)).map((u) => spotOf(u, 'to')).filter((y) => y < top));
-  const to = Math.min(top - H * 0.74, hold ? spotOf(hold, 'enter') - 2 : Infinity, document.documentElement.scrollHeight - H - 2), from = Math.min(top - H * 0.97, to - H * 0.12);
+  const to = Math.min(top - H * 0.81, hold ? spotOf(hold, 'enter') - 2 : Infinity, document.documentElement.scrollHeight - H - 2), from = Math.min(top - H * 0.97, to - H * 0.1);
   return [Math.min(Math.max(from, before), to - 24), to];
 }
 const scroll = (el: Element) => ({ trigger: el, start: () => way(el)[0], end: () => way(el)[1], scrub: true });

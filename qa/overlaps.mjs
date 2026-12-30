@@ -87,7 +87,7 @@ async function check({ path, size }) {
   say('console', !loud.length, `${name}: ${loud.slice(0, 2).join(' | ')}`);
   await context.close();
 }
-await Promise.all(Array.from({ length: 8 }, async () => { while (jobs.length) { const job = jobs.shift(); await check(job).catch((e) => failed.push(`${job.path} ${job.size}: ${e.message.slice(0, 200)}`)); } }));
+await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) { const job = jobs.shift(); await check(job).catch((e) => failed.push(`${job.path} ${job.size}: ${e.message.slice(0, 200)}`)); } }));
 await browser.close(); server.close();
 console.log(`${pages} pages and sizes`);
 for (const [kind, [ok, bad]] of Object.entries(total)) console.log(`  ${bad ? 'FAILED' : 'passed'}  ${kind}: ${ok} of ${ok + bad}`);

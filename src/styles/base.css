@@ -170,7 +170,7 @@ dl { margin: 0; }
   .loose { display: contents !important; }
 }
 
-/* Phones and tablets: one column. Nothing holds still, nothing is laid over anything. Words, then their picture, then the next words. */
+/* Phones and tablets: one column. Nothing is laid over anything. Words, then their picture, then the next words. */
 @media (max-width: 63.99rem) {
   html { scroll-padding-top: calc(var(--header-h) + 1rem); }
   .button { min-height: 3.25rem; padding: 0 1.625rem; }

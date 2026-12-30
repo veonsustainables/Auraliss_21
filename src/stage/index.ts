@@ -74,7 +74,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     }
     return new (await import('./machines/goods')).GoodsActor(env);
   }
-  /** On a phone two places of one machine can be on the screen together, because nothing holds still. The second one then has a machine of its own (`data-copy`). */
+  /** On a phone two places of one machine can be on the screen together, because they stand below each other. The second one then has a machine of its own (`data-copy`). */
   const keyOf = (el: HTMLElement) => `${el.dataset.actor!}${narrow.matches && el.dataset.copy ? `#${el.dataset.copy}` : ''}` as ActorName;
   function need(name: ActorName) {
     let job = making.get(name);

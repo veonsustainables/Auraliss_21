@@ -3,7 +3,7 @@
  *   width    the page is as wide as the screen: nothing zooms it out, nothing can be moved sideways, and no line runs out of the window
  *   small    every word can be read: nothing under 12 px as it is on the screen (drawings and dashboards too), and sentences have at least 16 px
  *   tap      everything that can be tapped is at least 44 x 44 px. Links inside a sentence are left out, as in the rules for accessibility
- *   pinned   nothing holds the page while it is scrolled, except Zyren's walk, and that not for longer than two windows
+ *   pinned   a section that moves holds for half a window at most, Zyren's walk for one (src/lib/timing.ts). Nothing else holds
  *   empty    no window height without any words or pictures
  *   console  no errors
  *
@@ -88,7 +88,7 @@ async function visit({ path, size }) {
   say('width', worst <= width + 0.5 && moved < 1, `${at} is ${Math.round(worst)} px wide${moved ? `, and moves ${moved} px sideways` : ''}`);
   say('width', !wide.size, `${at} lines out of the window: ${[...wide].slice(0, 12).join(' | ')}${wide.size > 12 ? ` and ${wide.size - 12} more` : ''}`);
   say('small', !small.size, `${at} ${[...small].slice(0, 14).join(' | ')}${small.size > 14 ? ` and ${small.size - 14} more` : ''}`);
-  for (const [i, far] of stuck) { const name = sticky[i]; say('pinned', /walk|room/.test(await page.evaluate((k) => document.querySelector(`[data-qa-stick="${k}"]`).closest('section, article')?.className ?? '', i)) && far <= height * 2.1, `${at} "${name}" holds for ${(far / height).toFixed(1)} windows`); }
+  for (const [i, far] of stuck) { const name = await page.evaluate((k) => document.querySelector(`[data-qa-stick="${k}"]`).closest('[data-time]')?.dataset.time ?? '', i); say('pinned', !!name && far <= height * (/walk/.test(name) ? 1.06 : 0.56), `${at} "${name || sticky[i]}" holds for ${(far / height).toFixed(2)} windows`); }
   if (!stuck.size) say('pinned', true, '');
   say('empty', !blank.length, `${at} nothing to see at ${blank.join(', ')} px`);
   const bad = await page.evaluate(taps);

@@ -11,7 +11,7 @@ Open the address shown in the terminal. `npm run build` checks the code and buil
 
 ## Publish on GitHub Pages
 
-`.github/workflows/pages.yml` builds the site on every push to `main` of a GitHub repository and puts it on the branch `gh-pages`, which GitHub Pages shows. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_20`, at https://veonsustainables.github.io/Auraliss_20/. The versions before it are in `Auraliss_17`, `Auraliss_18` and `Auraliss_19`.
+`.github/workflows/pages.yml` builds the site on every push to `main` of a GitHub repository and puts it on the branch `gh-pages`, which GitHub Pages shows. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_21`, at https://veonsustainables.github.io/Auraliss_21/. The versions before it are in `Auraliss_17`, `Auraliss_18` and `Auraliss_19`.
 
 One-time setup, if GitHub has not switched Pages on by itself: in the repository, open **Settings → Pages**, choose **Source: Deploy from a branch**, then the branch **gh-pages** and the folder **/ (root)**.
 
@@ -89,6 +89,8 @@ Automation as a Service means live data from machines that exist already: sensor
 
 [docs/motion-inventory.md](docs/motion-inventory.md) lists them all. Lists that move are `<Rows kind="…" />`, for example `kind="plugs"`. To remove a scene, delete its line in the page, for example `<Graph />` in `src/pages/index.astro`. Posts are sorted into topics on the Blog page by the list `of` in `src/data/sequences.ts`.
 
+**When a section moves** is one rule for the whole site, in `src/lib/timing.ts`: 0 % until it can be seen, 12 % while it comes in, the rest while it holds, and it lets go at 100 %. Put `<Hold name="…">` around a section to give it a hold. How long it holds is one number for laptops and one for phones, `--hold` in `src/styles/timing.css`. Open a page with `?debug=scroll` to see every section with its percentage and its marks. More in [docs/timing.md](docs/timing.md).
+
 ## Set the light of a section
 
 `data-scene="dawn"` picks one of the settings in `src/stage/weather.ts`: `dawn`, `corona`, `studio`, `studioLeft`, `hall`, `silk`, `still`, `dusk`, `day`. The light then moves from one section to the next by itself. `data-air='{"auraX":0.4}'` adjusts one value, `data-ground="light"` makes a daylight section, and `data-video="0.5"` shows the background videos there.
@@ -132,12 +134,14 @@ The tests look at the built site in Chrome, so run `npm run build` first. They n
 
 | Command | What it checks |
 |---|---|
+| `node qa/timing.mjs dist` | Every section that moves: 0 % when it first appears, 20 % at most when it has come in, 100 % when it lets go, how long it holds, and that only one moves at a time. `--size 390x844` for a phone, `--extra` also after a reload halfway down, a resize and a page change |
+| `node qa/fling.mjs dist` | Fast scrolling: what has been flung past shows its last picture, nothing plays on, and a pose is never more than 0.3 s behind |
 | `node qa/steps.mjs` | Every page with single steps of the mouse wheel: each step brings new words or a new part of a picture. Another size: `node qa/steps.mjs dist --size 1366x650` |
 | `node qa/overlaps.mjs` | Every page: no words on words, nothing cut off, at 1920x950, 1536x730, 1366x650, 1024x768 and 390x844 |
 | `node qa/travel.mjs` | Ayam and Zyren: they scroll with their text, no jump and no frame without them, the right action after a fling, nothing flips between two blocks, at rest within half a second, never over words, never without words. One part, page and size: `node qa/travel.mjs dist fling zyren 1366x650` |
 | `node qa/live.mjs` | Small motion without scrolling, eyes on the mouse and on a finger, who is on which page and first screen, a changed window, a reload further down. One part: `node qa/live.mjs dist eyes` |
 | `node qa/header.mjs` | The header and both menus on every page, at the top, middle and bottom. Also `dist touch` |
-| `node qa/phone.mjs` | Every page as a phone shows it, at six sizes from 360x740 to a tablet and a phone held sideways: as wide as the screen, nothing under 12 px, everything to tap at least 44 px, nothing holds the page still, no empty screen, no errors. Safari's engine: `--engine webkit` |
+| `node qa/phone.mjs` | Every page as a phone shows it, at six sizes from 360x740 to a tablet and a phone held sideways: as wide as the screen, nothing under 12 px, everything to tap at least 44 px, no section holds for longer than half a screen, no empty screen, no errors. Safari's engine: `--engine webkit` |
 | `node qa/menu.mjs` | The menu of a phone on every page, with a finger: it fills the screen, Products and Services show all six and all three, and it closes after a choice |
 | `node qa/smooth.mjs dist` | How smoothly one section scrolls with a slowed processor, and what costs the time. Run it alone |
 | `node qa/products.mjs` | All six products stay visible, also when scripts fail |
@@ -154,6 +158,6 @@ The tests look at the built site in Chrome, so run `npm run build` first. They n
 ## How it works
 
 - **Stage** (`src/stage/`): one Three.js canvas behind every page. It is kept when the page changes, so the background never restarts. `atmosphere.ts` paints the air, `picture.ts` puts each frame together, `actor.ts` places characters and machines. A page loads only what it shows.
-- **Motion** (`src/motion/`): `scenes.ts` runs the steps of a scene, `reveal.ts` brings in text, `sequences/` holds the scroll sequences, `pages/` holds what only one page does. The page always scrolls at its normal speed, and nothing waits for a character.
+- **Motion** (`src/motion/`): `scenes.ts` runs the steps of a scene, `reveal.ts` brings in text, `sequences/` holds the scroll sequences, `pages/` holds what only one page does. The page always scrolls at its normal speed. Sections that move hold with `position: sticky`, and nothing takes over the scroll.
 - **Phones** (below 1024 px): the same pages and components with a layout of their own, in `@media (max-width: 63.99rem)` and behind `onPhone()`. Large drawings have a second, standing version in the same component. [docs/mobile.md](docs/mobile.md) says what is different and why.
 - **Without motion**: visitors who prefer reduced motion, or who use the switch in the footer, get still pictures and the same content. The same applies without WebGL.

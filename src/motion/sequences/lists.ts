@@ -146,6 +146,8 @@ export function eyes(el: HTMLElement) {
   addEventListener('pointermove', move, { passive: true });
   atEnd(() => { removeEventListener('pointermove', move); list.forEach((e, i) => { e.lids.forEach((l) => l.setAttribute('d', still[i]!)); e.ball.removeAttribute('transform'); }); });
   each(el, rows, (r, k, i) => { list[i]!.open = settle(part(k, 0.45, 1)); dim(r, part(k, 0.35, 0.7)); });
+  // All of them are closed before the first one can be seen.
+  list.forEach((e) => { if (!e.open) e.lids.forEach((l) => l.setAttribute('d', 'M4 24Q40 24 76 24Q40 24 4 24Z')); });
   alive(el, (t, dt) => list.forEach((e, i) => {
     const b = e.sign.getBoundingClientRect(), dx = mouse.on ? mouse.x - b.left - b.width / 2 : Math.sin(t * 0.7) * 300, dy = mouse.on ? mouse.y - b.top - b.height / 2 : 60, d = Math.hypot(dx, dy) || 1, far = Math.min(1, d / 160), f = 1 - Math.exp(-dt * 9);
     e.x += ((dx / d) * 15 * far - e.x) * f;
@@ -241,7 +243,7 @@ export function carriage(el: HTMLElement) {
   const rows = [...el.children].map((li) => li.firstElementChild as HTMLElement), clicks = onPhone() ? 9 : 18;
   each(el, rows, (r, k) => {
     const at = k >= 1 ? 1 : Math.floor(part(k, 0, 0.92) * clicks) / clicks;
-    r.style.translate = at >= 1 ? '' : `${((1 - at) * (onPhone() ? 5 : 62)).toFixed(2)}% 0`;
+    r.style.translate = at >= 1 ? '' : `${((1 - at) * (onPhone() ? 5 : 6)).toFixed(2)}% 0`;
     r.style.opacity = at >= 1 ? '' : mix(0.2, 1, at).toFixed(3);
   });
 }

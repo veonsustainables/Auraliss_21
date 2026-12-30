@@ -50,7 +50,7 @@ export function decode(el: HTMLElement) {
 
 /** A shutter opens on the scene. Behind it are the two of them, and their turn comes when it is open. */
 export function iris(el: HTMLElement) {
-  const clock = el.querySelector('[data-time]')!, two = (n: number) => String(Math.floor(n)).padStart(2, '0');
+  const clock = el.querySelector('[data-clock]')!, two = (n: number) => String(Math.floor(n)).padStart(2, '0');
   el.style.visibility = 'visible';
   atEnd(() => { el.style.visibility = ''; });
   scrub(el, (p) => {
@@ -59,6 +59,7 @@ export function iris(el: HTMLElement) {
     el.style.setProperty('--r', `${r.toFixed(1)}px`);
     el.style.setProperty('--box', `${Math.min(innerWidth * 0.84, 150 + r * 1.9).toFixed(0)}px`);
     el.style.setProperty('--finder', String(part(p, 0.02, 0.12) * (1 - part(p, 0.74, 0.98))));
+    el.style.setProperty('--clock', String(1 - part(p, 0.3, 0.46)));
     // The clock counts the scroll, 25 pictures a second.
     const f = p * 175;
     clock.textContent = `00:00:${two(f / 25)}:${two(f % 25)}`;

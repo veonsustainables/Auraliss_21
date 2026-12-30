@@ -6,7 +6,7 @@ The second part lists what v2.1 added, the third what v2.2 rebuilt for Factory A
 
 Four things are true everywhere, and new sequences should follow them:
 
-- The script never forces the scroll. A section stands still, as a plain sticky box, only when its text changes at each step ([holds.md](holds.md)). Nothing waits for Ayam or Zyren: they travel with the text ([characters.md](characters.md)).
+- The script never forces the scroll. A section that moves holds, as a plain sticky box, for about 70 % of a window (50 % on phones), and Ayam and Zyren hold with it ([timing.md](timing.md)).
 - The scroll moves the sequence itself, forwards and backwards. Only the background, small lights and the machines have a time of their own.
 - Every step of the mouse wheel brings something new. `node qa/steps.mjs` measures it.
 - Timing comes from `src/motion/tokens.ts`: 0.2 s react, 0.6 s interface, 1.25 s reveal, `expo.out`.

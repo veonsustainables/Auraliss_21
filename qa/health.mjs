@@ -48,7 +48,7 @@ async function look(path, W, H) {
       const all = [...document.querySelectorAll('main :is(h1, h2, h3, p, a, button, dt, dd, li, blockquote, figcaption, label), footer :is(p, a, button)')].filter((e) => e.textContent.trim() && !e.closest('[aria-hidden="true"], [hidden], .warm, noscript') && !(e.children.length && [...e.children].every((c) => c.matches('[aria-hidden="true"]')) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) && ![...e.children].some((c) => c.matches('h1, h2, h3, p, a, dt, dd, li') && c.textContent.trim() === e.textContent.trim()));
       const strong = (e) => { let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (s.visibility === 'hidden' || s.display === 'none') return 0; o *= Number(s.opacity); } return o; };
       // Where texts take turns in one place, somebody who reads them scrolls more slowly.
-      const step = 100, turns = () => [...document.querySelectorAll('.seq--turns, [data-track]')].some((e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.9; });
+      const step = 100, turns = () => [...document.querySelectorAll('[data-time]')].some((e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.9; });
       for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight + step; y += step) {
         scrollTo({ top: y, behavior: 'instant' }); await wait(y ? (turns() ? 280 : 110) : 1400);
         for (const e of all) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) continue; seen.set(e, Math.max(seen.get(e) ?? 0, strong(e))); }
@@ -57,6 +57,8 @@ async function look(path, W, H) {
       const late = all.filter((e) => seen.has(e) && seen.get(e) < 0.5), never = [];
       for (const e of late) {
         const track = e.closest('[data-seq], .shot, section'), box = track.getBoundingClientRect(), top = box.top + scrollY, r = e.getBoundingClientRect(), at = [r.top + scrollY - innerHeight * 0.45, top + Math.min(0, box.height - innerHeight), top - innerHeight * 0.1], room = box.height - innerHeight;
+        // While its section holds: at nine moments of the hold.
+        const hold = e.closest('.hold'); if (hold) { const h = hold.getBoundingClientRect(), stick = parseFloat(getComputedStyle(hold.firstElementChild).top) || 0; for (let k = 8; k >= 0; k--) at.unshift(h.top + scrollY - stick + ((h.height - hold.firstElementChild.offsetHeight) * k) / 8); }
         for (let k = 0; k <= 8; k++) at.push(room > 40 ? top + (room * k) / 8 : top - innerHeight * 0.4 + ((box.height + innerHeight * 0.1) * k) / 8);
         let best = 0; for (const y of at) { scrollTo({ top: y, behavior: 'instant' }); for (let n = 0; n < (e.closest('.system') ? 70 : 5) && best < 0.5; n++) { await wait(220); const q = e.getBoundingClientRect(); if (q.bottom > 0 && q.top < innerHeight) best = Math.max(best, strong(e)); } if (best >= 0.5) break; }
         if (best >= 0.5) continue;

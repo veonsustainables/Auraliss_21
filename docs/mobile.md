@@ -55,7 +55,7 @@ Seen in the pictures of 360x740, 390x844 and 430x932 (`qa/mobile-before`).
   - Electrical: drawing, cabinet and gauges as three pictures.
   - Application: sketch, parts and data, one below the other.
   - Research: papers over the full width. Blog: the cards open downwards.
-- **Scrolling is the phone's own.** No smooth scroll. Nothing holds still, except Zyren's six steps, for one extra screen.
+- **Scrolling is the phone's own.** No smooth scroll. Since fix brief 5 a section that moves holds for half a screen ([timing.md](timing.md)). Before that nothing held still, except Zyren's six steps, for one extra screen.
 - **Characters** are on the same pages as before, in a space of their own above or below the text. One calm action each, and their eyes follow the finger. One addition: Zyren stands in "It tells you, and then it is your turn", because the brief names her there. She is not there on a laptop.
 - **Browser bars and notches**: heights use `svh`, and the edges keep the safe area free.
 - **Speed**: pixel ratio 1.5 at most, fewer particles, a simpler background, characters are loaded shortly before they appear, and what is off the screen is not drawn.

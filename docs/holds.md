@@ -1,8 +1,10 @@
 # Where the page is held
 
-**Since 30 December 2026 nothing holds still on a phone, except Zyren's six steps on her page, for one extra screen.** The tables below are about the laptop version, and about phones before that day. See [mobile.md](mobile.md).
+**Since fix brief 5 (30 December 2026) every section that moves holds again, for about 70 % of a window on a laptop and 50 % on a phone.** The rule and the list are in [timing.md](timing.md). What follows is the history.
 
-## Now (fix brief 3, 29 December 2026)
+**From fix brief 4 until fix brief 5 nothing held still on a phone, except Zyren's six steps on her page, for one extra screen.** The tables below are about the laptop version, and about phones before that day. See [mobile.md](mobile.md).
+
+## Fix brief 3, 29 December 2026
 
 No page waits for a character any more. All 21 holds and all the extra room in the lists below are gone, with one exception that was to stay: Zyren's walk.
 

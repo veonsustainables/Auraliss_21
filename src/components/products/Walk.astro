@@ -43,7 +43,8 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
   .head .lead { max-width: 28rem; flex: 0 1 28rem; }
   /* The title stays above her while she walks, in one line, so that her head is always below it. It goes on together with her: the rail ends where her place lets go. */
   @media (min-width: 64rem) {
-    .rail { font-size: min(var(--size-title), 7.6svh, 3.5vw); pointer-events: none; }
+    .head--wide { flex-wrap: nowrap; }
+    .rail { flex: none; font-size: min(var(--size-title), 7.6svh, 3.5vw); pointer-events: none; }
     .rail .title { font-size: inherit; max-width: none; white-space: nowrap; }
     :global(html.js:not([data-motion='reduce'])) .rail { --more: calc(84svh + var(--header-h) + 1.3em); height: calc(1.24em + var(--more)); margin-bottom: calc(-1 * var(--more)); }
     :global(html.js:not([data-motion='reduce'])) .rail .title { position: sticky; top: calc(var(--header-h) + 4px); }
@@ -69,7 +70,7 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
   :global(html[data-motion='reduce']) .seq__hold, :global(html:not(.js)) .seq__hold { overflow-x: auto; padding: 0 0 var(--s5); }
   :global(html[data-motion='reduce']) .world, :global(html:not(.js)) .world { position: relative; inset: auto; height: 100svh; min-width: 60rem; }
   :global(html[data-motion='reduce']) .world :global(.walker.mark.figure), :global(html:not(.js)) .world :global(.walker.mark.figure) { position: absolute; left: 76%; width: 12%; margin: 0; top: calc(var(--floor) - var(--tall)); }
-  /* Phones: the one place that holds still, for one window of scrolling. The step she has reached stands large above her. */
+  /* Phones: it holds for one window of scrolling, longer than all others, because there are six steps. The step she has reached stands large above her. */
   @media (max-width: 63.99rem) {
     .head--wide { display: grid; gap: var(--s3); padding: var(--space-section) var(--gutter) 0; }
     .head .lead { max-width: 36rem; }

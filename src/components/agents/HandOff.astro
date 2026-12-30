@@ -2,7 +2,7 @@
 /**
  * The hand-off: Ayam listens to a machine and knows the cause. What there is to do leaves him as points of light,
  * and each point arrives beside Zyren as a task card. She ticks them off. The last tick is yours.
- * This section holds still, because at every step another text takes its turn or another card arrives.
+ * It holds for longer than the others, because at every step another text takes its turn or another card arrives.
  */
 import '../../styles/sequences.css';
 import Figure from '../Figure.astro';
@@ -52,7 +52,7 @@ const h = agents.handoff, acts = ['says', 'picks', 'passes', 'decides', 'yours']
   .light { position: absolute; left: 0; top: 0; width: 1rem; height: 1rem; margin: -0.5rem; border-radius: 50%; background: var(--white); box-shadow: 0 0 1.6rem 0.5rem var(--turquoise); opacity: 0; z-index: 2; }
   .seq__note { position: absolute; left: 0; bottom: 3svh; }
   @media (max-width: 63.99rem) {
-    /* Nothing holds still here. Every text stands above what it tells: the machine, Ayam, the cards, Zyren, and at the end you. */
+    /* No text takes turns here. Every text stands above what it tells: the machine, Ayam, the cards, Zyren, and at the end you. */
     .handoff { margin-top: 0; gap: var(--s4); }
     .say, .captions, .floor, .handoff .seq__hold { display: contents; }
     .captions > * { order: calc(var(--n) * 2); max-width: 36rem; }
