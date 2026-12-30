@@ -2,7 +2,7 @@
  * Scrolls through every page in single mouse-wheel steps (100 px) and asks after each one what is new.
  *   words    a line of text came into the window, appeared, or changed. In a section that holds still also: a dim line lights up because its turn has come
  *   picture  the strip that has just come into the window shows part of a picture, a drawing or a panel. It is looked at in pixels.
- *   none     nothing new. After a hold the finished section leaves and the next title is not in yet: that may take five steps (500 px), not more
+ *   none     nothing new. After a hold the finished section leaves and the next title is not in yet: that may take five steps (500 px), and seven on a phone, where the window is higher than it is wide
  *   moves    a section holds, and its picture is not what it was one step before, looked at in pixels
  *   acts     a section holds while Ayam, Zyren or a machine acts in it, and nothing else in it moves. They are not drawn here. qa/travel.mjs tests how they act
  * Ayam and Zyren are left out everywhere else: a step that only shows one of them passing brings nothing.
@@ -70,12 +70,12 @@ for (const path of pages) {
   const { steps, pins, height } = results[path], kind = (s) => (s.words ? 'words' : s.held >= 0 ? (s.moves ? 'moves' : s.acts ? 'acts' : 'none') : s.pictures ? 'picture' : 'none'), count = { words: 0, picture: 0, moves: 0, acts: 0, none: 0 };
   let run = 0, longest = 0, where = 0;
   for (const s of steps) { const k = kind(s); count[k]++; run = k === 'none' ? run + 1 : 0; if (run > longest) { longest = run; where = s.y; } }
-  const holds = pins.map((p, i) => { const mine = steps.filter((s) => s.held === i); return { ...p, steps: mine.length, still: mine.filter((s) => kind(s) === 'none').length }; }).filter((h) => h.steps), bad = longest > 5;
+  const holds = pins.map((p, i) => { const mine = steps.filter((s) => s.held === i); return { ...p, steps: mine.length, still: mine.filter((s) => kind(s) === 'none').length }; }).filter((h) => h.steps), bad = longest > (small ? 7 : 5);
   if (bad) failed++;
   console.log(`${bad ? 'FAIL' : 'ok  '} ${path.padEnd(38)} ${String(height).padStart(6)} px  ${steps.length} steps: ${count.words} words, ${count.picture} pictures, ${count.moves} movements in a hold, ${count.acts} only somebody acting, ${count.none} nothing, longest run of nothing ${longest}${longest ? ` (to y ${where})` : ''}`);
   if (longest > 2 && !quiet) { let from = -1; steps.forEach((s, i) => { if (kind(s) === "none") { if (from < 0) from = i; } else { if (from >= 0 && i - from > 2) console.log(`       nothing from ${steps[from].y - 100} to ${steps[i - 1].y}${steps[from].held >= 0 ? `, in "${pins[steps[from].held].text}"` : ""}`); from = -1; } }); }
   if (!quiet) for (const h of holds) console.log(`       held ${String(h.steps).padStart(2)} steps, ${h.steps - h.still} with something new: ${h.text}`);
 }
 if (json) writeFileSync(json, JSON.stringify(results));
-console.log(failed ? `${failed} pages have a stretch of more than 5 steps with nothing new` : 'every page: never more than 5 steps in a row without something new');
+console.log(failed ? `${failed} pages have a stretch of more than ${small ? 7 : 5} steps with nothing new` : `every page: never more than ${small ? 7 : 5} steps in a row without something new`);
 process.exitCode = failed ? 1 : 0;

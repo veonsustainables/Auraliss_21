@@ -22,20 +22,24 @@ const pages = pagesOf(folder).filter((p) => (only.length ? only.includes(name(p)
 const look = async (which) => {
   const H = innerHeight, small = matchMedia('(max-width: 63.99rem)').matches, head = document.querySelector('[data-header]').offsetHeight, frames = (n) => new Promise((done) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : done()); f(); });
   const go = async (y) => { scrollTo({ top: Math.round(y), behavior: 'instant' }); await frames(4); };
-  const all = () => window.__scroll(), units = all().filter((u) => u.unit).map(({ name, unit: u }) => { const home = u.el.getBoundingClientRect().top + scrollY; return { name, u, home, from: home + u.from, enter: home + u.enter, to: home + u.to, top: home + (u.pin ? 0 : 0) }; }).sort((a, b) => a.enter - b.enter);
+  // From the top of the page, where nothing holds: inside a section that holds everything stands lower than its place.
+  await go(0);
+  const all = () => window.__scroll(), units = all().filter((u) => u.unit).map(({ name, unit: u }) => { const home = u.el.getBoundingClientRect().top + scrollY; return { name, u, home, from: home + u.from, enter: home + u.enter, to: home + u.to, edge: (u.pin ?? u.part).getBoundingClientRect().top + scrollY }; }).sort((a, b) => a.enter - b.enter);
   const p = (q) => Math.round(all().find((a) => a.unit === q.u).progress * 1000) / 10, max = document.documentElement.scrollHeight - H, out = [], faults = [], hidden = [];
   const section = (u) => (u.el.matches('section') ? u.el : u.el.querySelector('section') ?? u.el.closest('section') ?? u.el);
-  const words = (box) => [...box.querySelectorAll('h1, h2, h3, h4, p, li, dt, dd, button')].filter((e) => { if (!e.textContent.trim()) return false; const r = e.getBoundingClientRect(); return r.height && r.top > head - r.height * 0.5 && r.top < H - 12 && r.right > 0 && r.left < innerWidth && getComputedStyle(e).visibility !== 'hidden'; }).length;
+  /** Lines that can be read now, in the text or in a drawing. */
+  const words = (box) => { let n = 0; const pen = document.createRange(), walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const e = walk.currentNode.parentElement; if (!walk.currentNode.data.trim() || e.closest('script, style, .mark, noscript') || getComputedStyle(e).visibility === 'hidden') continue; pen.selectNodeContents(walk.currentNode); for (const r of pen.getClientRects()) if (r.height && r.top > head - r.height * 0.3 && r.bottom < H + r.height * 0.3 && r.right > 0 && r.left < innerWidth) { n++; break; } } return n; };
   for (const [i, q] of units.entries()) {
     if (which && !which.includes(i)) continue;
     const { u } = q, opening = u.share === 0 && q.enter <= 2, hold = !!u.pin, shot = hold && !u.el.matches('.hold') && !!u.el.querySelector('.shot__text, .say'), people = [...(u.pin ?? u.part).querySelectorAll('.mark.figure')].filter((e) => e.getClientRects().length && !(small && e.dataset.alone !== undefined)), say = (text) => faults.push(`${q.name}: ${text}`), box = u.pin ?? u.part;
     let first = null;
-    if (!opening) { const edge = hold ? q.home : q.home + (box.getBoundingClientRect().top - u.el.getBoundingClientRect().top); await go(Math.max(0, edge - H + 2)); first = p(q); if (first > 0) say(`${first} % when it first appears`); }
+    if (!opening) { const edge = hold ? q.home : q.edge; await go(Math.max(0, edge - H + 2)); first = p(q); if (first > 0) say(`${first} % when it first appears`); }
     await go(q.enter); const entered = p(q), stood = box.getBoundingClientRect().top;
     if (entered > 20) say(`${entered} % when it has come in`);
     await go((q.enter + q.to) / 2); const middle = p(q), stands = box.getBoundingClientRect().top, seen = words(hold ? u.el : box), cut = people.filter((e) => { const r = e.getBoundingClientRect(); return r.top < head * 0.4 || r.bottom > H + 2; }).length;
     if (hold && Math.abs(stands - stood) > 1.5 && !(q.enter < -u.stick + q.home - 2)) say(`moved by ${(stands - stood).toFixed(0)} px while it holds`);
-    if (hold && !seen) say('no words on the screen while it holds');
+    // A phone held sideways is so low that a drawing alone can fill it. Whoever acts never stands there without words.
+    if (hold && !seen && (people.length || H >= 480)) say('no words on the screen while it holds');
     // The title of a section that holds can be read all the time.
     const title = hold && (small || !shot) ? [...u.pin.querySelectorAll('h1, h2, [data-words]')].find((e) => e.getClientRects().length && !e.closest('[data-steps]')) : null, r = title?.getBoundingClientRect();
     if (r && (r.top < head - 14 || r.bottom > H + 4)) hidden.push(`${q.name}: the title is ${r.bottom < head ? 'gone' : 'cut'} while it holds (${Math.round(r.top)} to ${Math.round(r.bottom)})`);

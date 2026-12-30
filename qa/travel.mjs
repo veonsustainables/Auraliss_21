@@ -120,7 +120,8 @@ function judge(kind, label, log, small) {
       spin = Math.max(spin, Math.abs(b.turn - a.turn) / dt);
       // They scroll with the page: the feet are where the layout keeps a place for them, or on the floor on the way to the next one.
       const slip = still ? Math.abs(b.foot - a.foot - (b.dom - a.dom)) : 0, scrolled = Math.abs(q.y - p.y);
-      if (slip > scrolled + 3) { lost++; lostAt ||= `${Math.round(slip)} px at y ${Math.round(q.y)}`; }
+      // Two floors can be at different heights. Then they go down or up a little on the way, 12 % of the scroll at most. A jump is more than that.
+      if (slip > scrolled * 1.12 + 3) { lost++; lostAt ||= `${Math.round(slip)} px at y ${Math.round(q.y)}`; }
       if (!still) shift = Math.max(shift, Math.abs(b.foot - a.foot) - scrolled);
     }
     say(kind, !hops, `${label} ${who}: jumps across in ${hops} frames, first ${hop}`);

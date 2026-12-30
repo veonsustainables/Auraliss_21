@@ -85,14 +85,16 @@ function place(unit: Unit) {
   if (pin) {
     const high = pin.offsetHeight, room = el.offsetHeight - high, wrapped = el.matches('.hold');
     const words = reach(pin, list(pin, 'h1, h2, h3, p, a, button, .mark, [data-picture], [data-seq]').filter((e) => e !== pin && (e.matches('.mark, [data-words]') || !e.closest('[aria-hidden="true"]')))) ?? { top: 0, bottom: high };
-    const named = list(pin, '[data-focus]'), people = list(pin, '.mark.figure'), pictures = list(pin, '[data-picture], [data-seq], .mark').filter((e) => e !== pin && !(e.closest('[aria-hidden="true"]') && !e.matches('.mark'))), focus = reach(pin, named.length ? named : people.length ? [...people, ...pictures.filter((e) => e.matches('[data-seq], [data-picture]'))] : pictures) ?? words;
+    const named = list(pin, '[data-focus]'), people = list(pin, '.mark.figure'), pictures = list(pin, '[data-picture], [data-seq], .mark').filter((e) => e !== pin && !(e.closest('[aria-hidden="true"]') && !e.matches('.mark'))), focus = reach(pin, named.length ? named : people.length ? [...people, ...pictures.filter((e) => e.matches('[data-seq], [data-picture]'))] : pictures) ?? words, act = reach(pin, people), free = H - head - 2 * AIR;
+    const keep = act && act.bottom - act.top <= free && focus.bottom - focus.top > free ? head + AIR - act.top : -Infinity;
     if (wrapped) {
       // Its top reaches the header. If it is higher than the window, it holds where its words and its picture fit, or as soon as the picture can be seen completely.
+      // On a phone held sideways not even that fits. Then whoever acts stays in view, and the rest of the picture follows below.
       const least = head + AIR - words.top, most = H - AIR - words.bottom, wish = high <= H - head ? head : high <= H + 1 ? H - high : (least + most) / 2;
-      unit.stick = Math.round(Math.min(home, least <= most ? clamp(wish, least, most) : Math.min(least, H - AIR - focus.bottom)));
+      unit.stick = Math.round(Math.min(home, least <= most ? clamp(wish, least, most) : Math.min(least, Math.max(H - AIR - focus.bottom, keep))));
       el.style.setProperty('--stick', `${unit.stick}px`);
     } else unit.stick = parseFloat(getComputedStyle(pin).top) || 0;
-    const { stick } = unit, who = reach(pin, people) ?? focus, tall = Math.max(0, focus.bottom - focus.top - (H - head - 2 * AIR));
+    const { stick } = unit, who = act ?? focus, tall = keep > H - AIR - focus.bottom ? 0 : Math.max(0, focus.bottom - focus.top - free);
     // What is higher than the window begins while it still scrolls, as soon as its top is under the header.
     unit.enter = -stick - (wrapped ? tall : 0);
     unit.to = -stick + room;

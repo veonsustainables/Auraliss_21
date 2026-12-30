@@ -243,7 +243,7 @@ export function carriage(el: HTMLElement) {
   const rows = [...el.children].map((li) => li.firstElementChild as HTMLElement), clicks = onPhone() ? 9 : 18;
   each(el, rows, (r, k) => {
     const at = k >= 1 ? 1 : Math.floor(part(k, 0, 0.92) * clicks) / clicks;
-    r.style.translate = at >= 1 ? '' : `${((1 - at) * (onPhone() ? 5 : 6)).toFixed(2)}% 0`;
+    r.style.translate = at >= 1 ? '' : `${((1 - at) * (onPhone() ? 5 : 62)).toFixed(2)}% 0`;
     r.style.opacity = at >= 1 ? '' : mix(0.2, 1, at).toFixed(3);
   });
 }

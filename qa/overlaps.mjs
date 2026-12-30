@@ -2,7 +2,8 @@
  * Looks for words that lie on other words, on every page, all the way down, at the window sizes people really have (laptops with display scaling too).
  *   words    the letters of one line touch the letters of another line. Whatever is hidden behind a solid card does not count
  *   cut      a line goes out of the window on the left or on the right. A line in the lowest third may still be on its way in,
- *            and the pictures that travel sideways on a phone (Zyren's walk, the way from the machine to the app) are left out
+ *            and the pictures that travel sideways on a phone (Zyren's walk, the way from the machine to the app) are left out,
+ *            and so are the rows of the Blog list while they slide in from the right. Once they stand they are looked at like everything else
  *   width    the page can be moved sideways
  *
  *   npm run build && node qa/overlaps.mjs                      all pages, all sizes
@@ -41,7 +42,7 @@ function look() {
       // For a line that is written upward the box is turned too.
       const up = r.height > r.width * 1.6 && n.data.trim().length > 3, q = up ? { left: r.left + r.width * above, right: r.right - r.width * below, top: r.top, bottom: r.bottom } : { left: r.left, right: r.right, top: r.top + r.height * above, bottom: r.bottom - r.height * below };
       if (q.right - q.left < 2 || q.bottom < head || q.top > innerHeight) continue;
-      const free = q.top > innerHeight * 0.66 || e.closest('[data-seq="walk"], .walk, .journey');
+      const free = q.top > innerHeight * 0.66 || e.closest('[data-seq="walk"], .walk, .journey') || [...document.querySelectorAll('[data-seq="carriage"] > * > *')].some((r) => r.style.translate && r.contains(e));
       if (!free && q.right > innerWidth + 2 && q.left < innerWidth - 2 && f.right >= innerWidth - 1) out.add(`"${text}" by ${Math.round(q.right - innerWidth)} px`);
       if (!free && q.left < -2 && q.right > 2 && f.left <= 1) out.add(`"${text}" by ${Math.round(-q.left)} px`);
       const box = { left: Math.max(q.left, f.left), right: Math.min(q.right, f.right), top: Math.max(q.top, f.top), bottom: Math.min(q.bottom, f.bottom) };

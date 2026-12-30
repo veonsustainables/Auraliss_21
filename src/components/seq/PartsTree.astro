@@ -44,4 +44,8 @@ const { title, root, branches } = ayam.tree;
     .tree > ul > li + li ul .stem { top: -0.2rem; height: 1.95rem; }
     .tree > ul > li + li ul li + li .stem { top: -1.75rem; height: 3.5rem; }
   }
+  /* A phone held sideways: the list is higher than the window, and Ayam stands below it. It is complete from the beginning, or the window would be empty until he comes. */
+  @media (max-width: 63.99rem) and (max-height: 30rem) {
+    .chip, .stem { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  }
 </style>

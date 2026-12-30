@@ -57,7 +57,7 @@ export function topics(el: HTMLElement) {
   chips.forEach((c) => c.addEventListener('click', press));
   atEnd(() => { chips.forEach((c) => c.removeEventListener('click', press)); posts.forEach((q) => { q.li.style.transform = ''; }); });
   let pull = 0;
-  const loose = () => ({ w: board.clientWidth * (small ? 0.12 : 0.42), h: small ? 26 : 150 });
+  const loose = () => ({ w: board.clientWidth * (small ? 0.07 : 0.42), h: small ? 26 : 150 });
   posts.forEach((q) => { const l = loose(); q.x = q.fx * l.w; q.y = q.fy * l.h; });
   scrub(board, (p) => { pull = part(p, 0.2, 0.92); });
   alive(board, (t, dt) => {

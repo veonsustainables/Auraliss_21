@@ -244,8 +244,9 @@ export function motif(el: HTMLElement) {
     pucks.forEach((p, i) => { const e = settle(part(k, i * 0.06, 0.2 + i * 0.06)); p.style.opacity = e.toFixed(2); p.style.transform = e >= 1 ? '' : `translateY(${((1 - e) * -50).toFixed(1)}px)`; });
     wires.forEach((w, i) => { const e = part(k, 0.36 + i * 0.03, 0.6 + i * 0.03); trace(w, soft(e)); leds[i]!.toggleAttribute('data-on', e > 0.95); });
     trace(stream, soft(part(k, 0.74, 0.92)));
-    const h = settle(part(k, 0.78, 1));
-    hand.style.opacity = h.toFixed(2);
+    // The app waits there, half lit, so that there is something to read from the beginning. It lights up when the data arrive.
+    const h = settle(part(k, 0.08, 0.3));
+    hand.style.opacity = (h * mix(0.5, 1, soft(part(k, 0.78, 1)))).toFixed(2);
     hand.style.transform = h >= 1 ? '' : `translateX(${((1 - h) * 12).toFixed(1)}%)`;
   };
   atEnd(() => { state.k = 1; draw(); bits.forEach((b, i) => { b.setAttribute('transform', home[i]!); b.removeAttribute('opacity'); }); all<SVGElement>(el, '.r-ring').forEach((r) => { r.style.transform = ''; r.style.opacity = ''; }); });
