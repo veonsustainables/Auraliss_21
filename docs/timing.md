@@ -79,7 +79,7 @@ On the finished build, 30 December 2026.
 | `qa/pages.mjs` | links, width, console, 1440 x 900 and 390 x 844 | passed |
 | `qa/phone.mjs` | six phone and tablet sizes, also sideways | passed |
 | `qa/header.mjs`, `qa/menu.mjs`, `qa/visit.mjs`, `qa/products.mjs` | header, menus, going from page to page, the six products | passed |
-| `qa/health.mjs` | every page like a visitor, in the engines of Chrome, Firefox and Safari | Safari's engine passed on all 19 pages at both sizes. Firefox passed too, one page only when it was opened alone, because three test programs were running at once |
+| `qa/health.mjs` | every page like a visitor, in the engines of Chrome, Firefox and Safari | Chrome and Safari's engine passed on all 19 pages at both sizes. Firefox passed too, one page only when it was opened alone, because three test programs were running at once |
 | `qa/fling.mjs` | what has been flung past is finished, and how late a pose is | everything flung past is finished and stays so. 120 of 124 sudden jumps are caught up within 0.3 s, all but Zyren's walk |
 | `qa/smooth.mjs` | pictures a second with a processor four times slower | 60 on a phone, 59 on a laptop, as before |
 
