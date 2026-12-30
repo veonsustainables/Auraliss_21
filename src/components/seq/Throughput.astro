@@ -22,7 +22,7 @@ const bars = Array.from({ length: N }, (_, i) => { const t = Math.max(0, Math.mi
 
 <style>
   .chart { position: relative; padding-bottom: var(--s5); }
-  svg.plot { height: min(46svh, 26rem); }
+  svg.plot { height: min(46svh, 26rem, 100svh - 26rem); }
   rect { fill: var(--black); transform-box: fill-box; transform-origin: 50% 100%; } .after { fill: var(--turquoise); }
   .tag { position: absolute; bottom: 0; padding-left: var(--s2); font-size: var(--size-small); color: var(--text-soft); white-space: nowrap; }
   @media (max-width: 63.99rem) {

@@ -2,6 +2,7 @@
 import { link } from '../../lib/link';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Deck from '../../components/seq/Deck.astro';
 import Topics from '../../components/seq/Topics.astro';
 import { pages } from '../../data/pages';
@@ -18,15 +19,16 @@ const [latest, ...rest] = posts;
   </section>
 
   {latest && (
-    <section class="section latest" data-ground="light" data-scene="day">
+    <Hold name="Blog: the latest note"><section class="section latest" data-ground="light" data-scene="day">
       <div class="sheet" data-seq="unroll"><a href={link(`/blog/${latest.id}`)}>
         <time datetime={latest.data.date.toISOString().slice(0, 10)}>{day(latest.data.date)}</time>
         <h2>{latest.data.title}</h2>
         <p class="lead">{latest.data.placeholder && 'Placeholder post. '}{latest.data.summary}</p>
       </a><i class="roll" aria-hidden="true"></i></div>
-    </section>
+    </section></Hold>
   )}
 
+  <Hold name="Blog: earlier notes">
   <section class="section list" data-scene="still">
     <h2 class="title" data-reveal>Earlier notes</h2>
     <ul data-seq="carriage">
@@ -35,9 +37,14 @@ const [latest, ...rest] = posts;
       ))}
     </ul>
   </section>
+  </Hold>
 
+  <Hold name="Blog: pick a card">
   <Deck posts={posts} />
+  </Hold>
+  <Hold name="Blog: topics">
   <Topics posts={posts} />
+  </Hold>
 </Base>
 
 <style>

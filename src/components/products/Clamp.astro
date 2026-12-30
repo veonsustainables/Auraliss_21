@@ -8,7 +8,7 @@ const SPAN = { vibration: 7, temperature: 26, current: 8 } as const;
 ---
 
 <div class="bench" data-seq="clamp">
-  <Mark actor="motor" still="nimolink" class="machine" data-picture id="nimolink" ask={{ yaw: -28, clamp: 1, tilt: 1, speed: 0.7 }} describe />
+  <Mark actor="motor" still="nimolink" class="machine" data-picture data-focus id="nimolink" ask={{ yaw: -28, clamp: 1, tilt: 1, speed: 0.7 }} describe />
   <ol class="waves">
     {n.waves.map((w) => (
       <li><span>{w.name}</span><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path class="trace" data-signal={w.kind} data-span={SPAN[w.kind as keyof typeof SPAN]} d={plot(w.kind as keyof typeof SPAN, 3, { n: w.kind === 'vibration' ? 260 : 130, span: SPAN[w.kind as keyof typeof SPAN] })}></path></svg></li>

@@ -2,6 +2,7 @@
 /** DRAFT copy, in src/data/products.ts and src/data/pages.ts. No characters here: one owner, several companies, and the bridges between them. */
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Bridge from '../../components/products/Bridge.astro';
@@ -10,7 +11,8 @@ import { guardian } from '../../data/products';
 ---
 
 <Base title={pages.guardian.title} description={pages.guardian.summary} page="guardian" draft="src/data/pages.ts and src/data/products.ts">
-  <section class="shot shot--close opening" data-scene="hall" data-air='{"auraX":0.4,"auraY":0.42}'>
+  <Hold name="Guardian: five companies" only="phone">
+  <section class="shot shot--close opening" data-time="Guardian: five companies" data-scene="hall" data-air='{"auraX":0.4,"auraY":0.42}'>
     <div class="shot__view loose"><div class="shot__hold loose" data-hold><Bridge /></div></div>
     <div class="shot__text loose" data-steps>
       <div data-cue="{}">
@@ -21,11 +23,14 @@ import { guardian } from '../../data/products';
       {guardian.steps.map((s) => <div class="step" data-cue="{}"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}
     </div>
   </section>
+  </Hold>
 
+  <Hold name="Guardian: made for owners">
   <section class="section" data-scene="still">
     <h2 class="title" data-reveal>{guardian.factsTitle}</h2>
     <Rows kind="hand" items={guardian.facts} />
   </section>
+  </Hold>
 
   <Closing {...guardian.call} href="/contact" />
 </Base>

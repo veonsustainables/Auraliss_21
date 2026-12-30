@@ -23,9 +23,9 @@ const line = 'M0 190C60 182 90 204 140 188S230 196 280 176S360 184 410 160S500 1
         <p class="tag">{a.limit}</p><i class="hit" aria-hidden="true"></i>
       </div>
       <div class="news only-phone" data-news aria-hidden="true"><i class="wave"></i><i class="wave"></i><App view={0} short><div class="note"><b></b><span>{d.alert}</span></div></App></div>
-      <Figure who="zyren" class="only-phone adviser" />
+      <Figure who="zyren" class="only-phone adviser" focus />
       <div class="choice only-wide"><i class="marker" aria-hidden="true"></i><ul>{a.options.map((o, i) => <li data-chosen={i === a.chosen ? '' : undefined}>{o}</li>)}</ul></div>
-      <div class="turn only-phone" data-turn role="group" aria-label={a.title}>{a.options.map((o, i) => <button type="button" aria-pressed={i === a.chosen ? 'true' : 'false'} data-best={i === a.chosen ? '' : undefined}><span>{o}</span></button>)}</div>
+      <div class="turn only-phone" data-turn data-focus role="group" aria-label={a.title}>{a.options.map((o, i) => <button type="button" aria-pressed={i === a.chosen ? 'true' : 'false'} data-best={i === a.chosen ? '' : undefined}><span>{o}</span></button>)}</div>
       <p class="seq__note">{a.note}</p>
     </div>
     <div class="right only-wide">

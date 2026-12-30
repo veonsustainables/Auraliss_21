@@ -1,0 +1,18 @@
+/*
+ * The room a section holds still in. One number for a laptop and one for a phone. When it begins, how much is played and when it is over: src/lib/timing.ts.
+ * The page is as long as this file says before any script runs, so nothing jumps when a page is loaded again halfway down.
+ */
+:root { --hold: 70svh; --hold-short: 50svh; }
+.hold { --wait: var(--hold); position: relative; }
+/* A small sign that is drawn, and nothing else. */
+.hold--short { --wait: var(--hold-short); }
+.hold::after { content: ''; display: block; height: var(--wait); }
+/* `--stick`: how far below the top of the window it holds. The script works it out from the height of the section and of the header. */
+.hold.hold.hold > * { position: sticky; top: var(--stick, 0px); }
+@media (min-width: 64rem) { .hold--phone { --wait: 0svh; } .hold--phone.hold--phone.hold--phone > * { position: relative; top: auto; } }
+@media (max-width: 63.99rem) { :root { --hold: 50svh; --hold-short: 35svh; } .hold--wide { --wait: 0svh; } .hold--wide.hold--wide.hold--wide > * { position: relative; top: auto; } }
+/* Without the stage the ground of a light section goes on in the room below it, as the stage draws it. */
+html:not(.stage-on) .hold:has(> [data-ground='light']) { background: var(--turquoise-10); }
+/* Without motion nothing holds. */
+:is(html[data-motion='reduce'], html:not(.js)) .hold::after { display: none; }
+:is(html[data-motion='reduce'], html:not(.js)) .hold.hold.hold > * { position: relative; top: auto; }

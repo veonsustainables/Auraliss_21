@@ -31,7 +31,7 @@ export function years(el: HTMLElement) {
     knob.style.opacity = String(part(p, 0.01, 0.06));
     knob.style.transform = small ? `translateY(${k * rule.clientHeight}px)` : `translateX(${k * rule.clientWidth}px)`;
     items.forEach((i, n) => i.toggleAttribute('data-lit', k >= n / items.length + 0.02));
-  }, { from: 'top 72%', to: small ? 'bottom 55%' : 'top 24%' });
+  });
 }
 
 export function deck(el: HTMLElement) {
@@ -59,11 +59,11 @@ export function topics(el: HTMLElement) {
   let pull = 0;
   const loose = () => ({ w: board.clientWidth * (small ? 0.12 : 0.42), h: small ? 26 : 150 });
   posts.forEach((q) => { const l = loose(); q.x = q.fx * l.w; q.y = q.fy * l.h; });
-  scrub(board, (p) => { pull = part(p, 0.35, 0.9); }, { from: 'top 85%', to: 'center 60%' });
+  scrub(board, (p) => { pull = part(p, 0.2, 0.92); });
   alive(board, (t, dt) => {
     const l = loose();
     for (const q of posts) {
-      const free = 1 - soft(pull), tx = (q.fx * l.w + Math.sin(t * 0.6 + q.seed) * 16) * free, ty = (q.fy * l.h + Math.cos(t * 0.5 + q.seed) * 12) * free, w = mix(3, 11, pull);
+      const free = 1 - soft(pull), tx = (q.fx * l.w + Math.sin(t * 0.6 + q.seed) * 16) * free, ty = (q.fy * l.h + Math.cos(t * 0.5 + q.seed) * 12) * free, w = mix(6, 13, pull);
       q.vx += (w * w * (tx - q.x) - 2 * 0.42 * w * q.vx) * dt;
       q.vy += (w * w * (ty - q.y) - 2 * 0.42 * w * q.vy) * dt;
       q.x += q.vx * dt;

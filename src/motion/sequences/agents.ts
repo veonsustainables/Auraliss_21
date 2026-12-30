@@ -1,25 +1,22 @@
 /** The Agents page: two circles of light, one who goes close, one who steps back, the hand-off, and what they work with. The characters themselves are in src/data/moments.ts. */
 import { agents } from '../../data/agents';
-import { all, atEnd, captions, mix, onPhone, part, scrub, settle, soft, tracked, trace } from './kit';
+import { all, atEnd, captions, mix, onPhone, part, scrub, settle, soft, trace } from './kit';
 
 export function duo(el: HTMLElement) {
   const [a, z] = all(el, '.spot');
   atEnd(() => { a!.style.removeProperty('--on'); z!.style.removeProperty('--on'); });
   scrub(el.querySelector('.floor')!, (p) => {
-    // The lights go up one after the other, while somebody steps into them.
-    a!.style.setProperty('--on', mix(0.45, 1, soft(part(p, 0.2, 0.7))).toFixed(3));
-    z!.style.setProperty('--on', mix(0.45, 1, soft(part(p, 0.5, 0.95))).toFixed(3));
-  }, { from: 'top 80%', to: 'top 10%' });
+    // The lights go up one after the other, while the two of them step into them.
+    a!.style.setProperty('--on', mix(0.45, 1, soft(part(p, 0.1, 0.5))).toFixed(3));
+    z!.style.setProperty('--on', mix(0.45, 1, soft(part(p, 0.4, 0.85))).toFixed(3));
+  });
 }
 
 export function near(el: HTMLElement) {
   const lights = all<SVGCircleElement>(el, '[data-light]').map((c) => ({ c, x: 50 - Number(c.getAttribute('cx')), y: 50 - Number(c.getAttribute('cy')), far: Number(c.dataset.light) })), odd = el.querySelector<SVGGElement>('[data-odd]')!, ring = odd.querySelector<SVGCircleElement>('.ring')!, dot = odd.querySelector<SVGCircleElement>('.light')!, ox = 50 - Number(dot.getAttribute('cx')), oy = 50 - Number(dot.getAttribute('cy'));
   atEnd(() => { [...lights.map((l) => l.c), odd, ring, dot].forEach((n) => { n.style.cssText = ''; }); });
   // They part while he goes closer, beside the first step. Beside the second one the wrong one is found.
-  const [first, second] = all(el.closest('.shot')!, '[data-steps] > *');
-  let one = 0, two = 0;
-  const draw = () => {
-    const p = one + two;
+  const draw = (p: number) => {
     // From far away one glow. They part as he comes nearer, and the last ones find their places when he stands before them.
     const place = (x: number, y: number, k: number) => `translate(${(x * (1 - k) * 0.82).toFixed(2)}px, ${(y * (1 - k) * 0.82).toFixed(2)}px)`;
     for (const l of lights) { const k = soft(part(p, 0.12 + l.far * 0.2, 0.75 + l.far * 0.25)); l.c.style.transform = `${place(l.x, l.y, k)} scale(${mix(0.55, 1, k).toFixed(3)})`; l.c.style.opacity = mix(0.45, 1, k).toFixed(3); }
@@ -29,19 +26,14 @@ export function near(el: HTMLElement) {
     ring.style.opacity = Math.min(1, found * 1.4).toFixed(3);
     ring.style.transform = `scale(${mix(2.8, 1, found).toFixed(3)})`;
   };
-  // On a phone the picture stands before the steps, so it tells both of them while it passes.
-  if (onPhone()) { scrub(el, (v) => { one = v * 2; draw(); }, { from: 'top 80%', to: 'bottom 52%', trigger: el }); return; }
-  scrub(first!, (v) => { one = v; draw(); }, { from: 'top 80%', to: 'bottom 60%' });
-  scrub(second!, (v) => { two = v; draw(); }, { from: 'top 70%', to: 'bottom 62%' });
+  // The first third belongs to his name. On a phone the picture stands before the steps, so it tells both of them from the beginning.
+  scrub(el, (v) => draw(v * 2), { span: onPhone() ? [0, 1] : [1 / 3, 1] });
 }
 
 export function far(el: HTMLElement) {
   atEnd(() => { el.style.removeProperty('--lit'); el.style.removeProperty('--way'); });
   // The floor lights up while she steps back, and the way across it appears when it makes sense.
-  const [first, second] = all(el.closest('.shot')!, '[data-steps] > *');
-  if (onPhone()) { scrub(el, (p) => { el.style.setProperty('--lit', mix(0, 1.25, part(p, 0, 0.6)).toFixed(3)); el.style.setProperty('--way', part(p, 0.45, 1).toFixed(3)); }, { from: 'top 70%', to: 'bottom 55%', trigger: el }); return; }
-  scrub(first!, (p) => el.style.setProperty('--lit', mix(0, 1.25, p).toFixed(3)), { from: 'top 80%', to: 'bottom 60%' });
-  scrub(second!, (p) => el.style.setProperty('--way', p.toFixed(3)), { from: 'top 70%', to: 'bottom 62%' });
+  scrub(el, (p) => { el.style.setProperty('--lit', mix(0, 1.25, part(p, 0, 0.55)).toFixed(3)); el.style.setProperty('--way', part(p, 0.5, 1).toFixed(3)); }, { span: onPhone() ? [0, 1] : [1 / 3, 1] });
 }
 
 /** What there is to do leaves Ayam as points of light. Each one arrives beside Zyren as a task card, and she ticks it off. */
@@ -57,7 +49,7 @@ export function handoff(el: HTMLElement) {
         card.style.transform = come >= 1 ? '' : `translateY(${((1 - come) * 24).toFixed(1)}px)`;
         card.toggleAttribute('data-done', done > 0);
         line.style.strokeDashoffset = (1.05 * (1 - soft(done))).toFixed(3);
-      }, { from: 'top 90%', to: 'top 48%' });
+      }, { alone: true });
     });
     return;
   }
@@ -67,7 +59,7 @@ export function handoff(el: HTMLElement) {
   const measure = () => { places = cards.map((c, i) => ({ x: c.offsetLeft + c.parentElement!.offsetLeft + ticks[i]!.box.getBoundingClientRect().width / 2 + parseFloat(getComputedStyle(c).paddingLeft), y: c.offsetTop + c.parentElement!.offsetTop + c.offsetHeight / 2 })); };
   measure();
   atEnd(() => { cards.forEach((c, i) => { c.style.cssText = ''; c.dataset.done = ''; ticks[i]!.line.style.cssText = ''; }); lights.forEach((l) => { l.style.cssText = ''; }); });
-  tracked(el, (p) => {
+  scrub(el, (p) => {
     if (!places[0]?.y) measure();
     words(agents.handoff.turns.filter((t) => p >= t).length);
     const a = { x: sender.offsetLeft + sender.offsetWidth * (small ? 0.5 : 0.72), y: sender.offsetTop + sender.offsetHeight * (small ? 0.12 : 0.42) };

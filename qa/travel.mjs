@@ -28,15 +28,17 @@ const most = (name, value, where) => { if (!best[name] || value > best[name][0])
 function tools() {
   const stage = window.__stage(), H = () => innerHeight, cast = () => ['ayam', 'zyren'].map((n) => [n, stage.actors.get(n)]).filter(([, a]) => a);
   window.go = (y) => scrollTo({ top: y, behavior: 'instant' });
-  /** Every block of text with an action, and the scroll position at which it is being read. */
+  /** How far a unit has come, by the same rule as src/lib/timing.ts. */
+  const share = (u) => { const y = -u.el.getBoundingClientRect().top; return y <= u.from ? 0 : y < u.enter ? (u.share * (y - u.from)) / (u.enter - u.from) : y < u.to ? u.share + ((1 - u.share) * (y - u.enter)) / (u.to - u.enter) : 1; };
+  /** Every block of text with an action, and the scroll position in the middle of it. */
   window.stops = () => cast().flatMap(([who, a]) => a.marks.flatMap((m) => m.blocks.map((b) => {
-    const small = matchMedia('(max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1)').matches, line = H() * (small && b.below ? 0.76 : 0.5), most = document.documentElement.scrollHeight - H();
-    if (b.track) { const t = b.track.getBoundingClientRect(), hold = b.track.querySelector('[data-hold]').getBoundingClientRect(), [from, to] = b.span ?? [0, 1]; return { who, does: b.moment.does, y: Math.round(t.top + scrollY + (t.height - hold.height) * (from + to) / 2), held: true }; }
-    const r = b.el.getBoundingClientRect(); return { who, does: b.moment.does, y: Math.round(Math.min(most, Math.max(0, r.top + r.height / 2 + scrollY - line))) };
+    // In the middle of its time: that is while its section holds, or while its text passes the picture.
+    const u = b.unit, home = u.el.getBoundingClientRect().top + scrollY, k = (b.span[0] + b.span[1]) / 2, most = document.documentElement.scrollHeight - H();
+    return { who, does: b.moment.does, y: Math.round(Math.min(most, Math.max(0, home + (k <= u.share ? u.enter : u.enter + ((k - u.share) / (1 - u.share)) * (u.to - u.enter))))) };
   }))).sort((p, q) => p.y - q.y);
   /** The block that should be on now, from the layout alone. Who is still in the window belongs to the words there: nobody can be in two places. */
   window.wanted = (who) => { const a = stage.actors.get(who), all = a.marks.flatMap((m) => m.blocks.map((b) => ({ b, m }))), small = matchMedia('(max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1)').matches, i = a.marks.indexOf(a.mark), f = a.mark?.el.getBoundingClientRect(), near = f && f.bottom > 0 && f.top < H() ? [a.marks[i - 1], a.mark, a.marks[i + 1]].filter((k, n) => k && (n === 1 || (!small && (n ? k : a.mark).after))) : a.marks; let best = [];
-    for (const { b, m } of all) { if (!near.includes(m)) continue; const f = m.el.getBoundingClientRect(); if (f.bottom < 0 || f.top > H()) continue; const line = H() * (small && b.below ? 0.76 : 0.5); let d; if (b.span) { const t = b.track.getBoundingClientRect(), hold = b.track.querySelector('[data-hold]').getBoundingClientRect(), p = Math.min(1, Math.max(0, -t.top / (t.height - hold.height))); d = p >= b.span[0] && p <= b.span[1] ? Math.max(0, t.top - line, line - t.bottom) : 1e5; } else { const r = b.el.getBoundingClientRect(); d = Math.max(0, r.top - line, line - r.bottom); } best.push([d, b.moment.does]); }
+    for (const { b, m } of all) { if (!near.includes(m)) continue; const f = m.el.getBoundingClientRect(); if (f.bottom < 0 || f.top > H()) continue; const line = H() * 0.5, [from, to] = b.span, many = to - from < 1, r = (many ? b.unit.pin ?? b.el : b.el).getBoundingClientRect(), p = share(b.unit); best.push([Math.max(0, r.top - line, line - r.bottom) + (many ? Math.max(0, from - p, p - to) * H() * 2 : 0), b.moment.does]); }
     return best.sort((p, q) => p[0] - q[0]); };
   /** Writes down every frame that is drawn. */
   window.record = () => {
@@ -100,7 +102,7 @@ async function open(name, W, H) {
 }
 
 /** What a natural pace is. Metres a second across the page and toward you, radians a second for a turn. One frame may come late, so a little is allowed on top. */
-const PACE = { x: 5.6, z: 1.9, turn: 11 };
+const PACE = { x: 9.4, z: 4.4, turn: 13 };
 /** Goes through the frames of one recording. */
 function judge(kind, label, log, small) {
   const names = Object.keys(log[0]?.who ?? {});

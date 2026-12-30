@@ -38,7 +38,7 @@ const ARM = Object.keys(C).length, FOOT = ARM + 18, FACE = FOOT + 8, WIDE = FACE
 const ARMS = Object.fromEntries(Object.entries(POSES).map(([name, both]) => [name, both.flatMap((r) => [...r.elbow, ...r.wrist, ...r.hand])])) as Record<keyof typeof POSES, number[]>;
 const FACES = Object.fromEntries(Object.entries(zyrenFaces).map(([name, f]) => [name, inkRow(f)])) as Record<ZyrenFace, number[]>;
 /** What is wanted of her: these go to their goal together, her eyes first, then her head, then her body. */
-const W = channels('yaw', 'gazeX', 'gazeY', 'head', 'twist', 'nod', 'tilt', 'lean', 'tall', 'bow', 'pad', 'flare'), QUICK = new Float32Array([11.5, 15, 15, 13, 13, 13, 12, 12, 12, 12, 13, 12]);
+const W = channels('yaw', 'gazeX', 'gazeY', 'head', 'twist', 'nod', 'tilt', 'lean', 'tall', 'bow', 'pad', 'flare'), QUICK = new Float32Array([17, 19, 19, 18, 18, 18, 18, 18, 18, 18, 18, 17]);
 
 /** Length of thigh and shin, height of the ankle, where the feet stand, and the height of the hips. */
 const THIGH = 0.263, SHIN = 0.272, ANKLE = 0.055, STANCE = 0.14, PELVIS = 0.6;
@@ -50,7 +50,7 @@ export class ZyrenActor extends Living {
   private figure: Figure;
   private pieces: { clear: Piece; dark: Piece };
   private cloth: Cloth;
-  private wants = { body: new Follow(new Float32Array(QUICK.length), QUICK), arms: new Follow(new Float32Array(18), 12.5), face: new Follow(new Float32Array(WIDE - FACE), 15) };
+  private wants = { body: new Follow(new Float32Array(QUICK.length), QUICK), arms: new Follow(new Float32Array(18), 18), face: new Follow(new Float32Array(WIDE - FACE), 19) };
   private goal = { body: new Float32Array(QUICK.length), arms: new Float32Array(18), face: new Float32Array(WIDE - FACE) };
   /** Her steps. A foot stands where it was put down until it is its turn again. */
   private legs = [-1, 1].map((side) => ({ side, planted: { x: 0, z: 0 }, from: { x: 0, z: 0 }, to: { x: 0, z: 0 }, step: -1, time: 0.4 }));

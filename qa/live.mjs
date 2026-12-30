@@ -42,9 +42,8 @@ async function open(path, w = 1440, h = 900) {
 const tools = (page) => page.evaluate(() => {
   const H = () => innerHeight, cast = () => ['ayam', 'zyren'].map((n) => [n, window.__stage().actors.get(n)]).filter(([, a]) => a);
   window.stops = () => cast().flatMap(([who, a]) => a.marks.flatMap((m) => m.blocks.map((b) => {
-    const small = matchMedia('(max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1)').matches, line = H() * (small && b.below ? 0.76 : 0.5), most = document.documentElement.scrollHeight - H();
-    if (b.track) { const t = b.track.getBoundingClientRect(), hold = b.track.querySelector('[data-hold]').getBoundingClientRect(), [from, to] = b.span ?? [0, 1]; return { who, does: b.moment.does, y: Math.round(t.top + scrollY + (t.height - hold.height) * (from + to) / 2) }; }
-    const r = b.el.getBoundingClientRect(); return { who, does: b.moment.does, y: Math.round(Math.min(most, Math.max(0, r.top + r.height / 2 + scrollY - line))) };
+    const u = b.unit, home = u.el.getBoundingClientRect().top + scrollY, k = (b.span[0] + b.span[1]) / 2, most = document.documentElement.scrollHeight - H();
+    return { who, does: b.moment.does, y: Math.round(Math.min(most, Math.max(0, home + (k <= u.share ? u.enter : u.enter + ((k - u.share) / (1 - u.share)) * (u.to - u.enter))))) };
   }))).sort((p, q) => p.y - q.y);
   window.go = (y) => new Promise((done) => { scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(done)); });
   window.here = () => cast().filter(([, a]) => a.visible && a.floor < H() / 2 + 4 && a.floor + a.height * a.scale > -H() / 2).map(([n, a]) => ({ who: n, top: H() / 2 - a.floor - a.height * a.scale, feet: H() / 2 - a.floor }));

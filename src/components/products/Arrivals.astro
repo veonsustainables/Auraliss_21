@@ -53,6 +53,8 @@ const a = copy.arrivals;
     .name { font-size: 1.5rem; align-self: end; }
     .kind { font-size: 1rem; min-height: 0; }
   }
+  /* A low window: the plates stand lower, so that the one that is lifted does not cover the title. */
+  @media (min-width: 72rem) and (max-height: 50rem) { .plates { bottom: 1.5svh; height: 46svh; } .cone { bottom: 1svh; } }
   /* Between a phone and a wide screen, two rows are easier to read. */
   @media (min-width: 64rem) and (max-width: 72rem) { .plates { grid-template-columns: repeat(3, minmax(0, 1fr)); height: 52svh; bottom: 10svh; } li :global(.emblem) { width: min(60%, 11svh); } .kind { min-height: 0; } }
   :global(html[data-motion='reduce']) .plates, :global(html:not(.js)) .plates { position: relative; inset: auto; height: auto; min-height: 20rem; margin-top: var(--s5); }

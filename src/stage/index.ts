@@ -7,6 +7,7 @@ import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector2, W
 import gsap from 'gsap';
 import { momentOf, type Moment } from '../data/moments';
 import type { Actor, Block, MarkData, View } from './actor';
+import { holdOf, unitOf } from '../lib/timing';
 import { phone } from '../motion/tokens';
 import { createAtmosphere, MAX_QUIET } from './atmosphere';
 import { createMotes } from './motes';
@@ -105,28 +106,29 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   /** The texts of a section somebody has something to do beside (`data-act`, an address in src/data/moments.ts). */
   function blocksOf(mark: HTMLElement, section: HTMLElement): Block[] {
     const who = mark.dataset.actor as 'ayam' | 'zyren';
-    if (mark.dataset.moment) return [{ el: mark, moment: JSON.parse(mark.dataset.moment) as Moment }];
+    const alone = narrow.matches && mark.dataset.alone !== undefined, unit = (el: HTMLElement) => unitOf(el, who, alone);
+    if (mark.dataset.moment) return [{ el: mark, moment: JSON.parse(mark.dataset.moment) as Moment, unit: unit(mark), span: [0, 1] }];
     // On a phone they stand between two blocks of text, and there is one calm action for each place: the first one of the section, or the one the place names itself.
     if (narrow.matches) {
       const address = mark.dataset.actSmall ?? [section, ...section.querySelectorAll<HTMLElement>('[data-act]')].map((el) => el.dataset.act).find((a) => a && momentOf(a, who)), moment = address ? momentOf(address, who) : undefined;
-      if (!moment?.walks) return moment ? [{ el: mark, moment }] : [];
+      if (!moment?.walks) return moment ? [{ el: mark, moment, unit: unit(mark), span: [0, 1] }] : [];
     }
-    return [...(section.dataset.act ? [section] : []), ...section.querySelectorAll<HTMLElement>('[data-act]')].flatMap((el) => {
-      const moment = momentOf(el.dataset.act!, who), track = el.closest<HTMLElement>('[data-track]') ?? undefined, span = el.dataset.span?.split(' ').map(Number) as [number, number] | undefined;
-      return moment ? [{ el, moment, track, span }] : [];
-    });
+    const all = [...(section.dataset.act ? [section] : []), ...section.querySelectorAll<HTMLElement>('[data-act]')].flatMap((el) => { const moment = momentOf(el.dataset.act!, who); return moment ? [{ el, moment, unit: unit(el) }] : []; });
+    // Texts that pass the same picture have the same share of its time each, unless they say it themselves.
+    return all.map((b) => { const same = all.filter((o) => o.unit === b.unit), i = same.indexOf(b); return { ...b, span: (b.el.dataset.span?.split(' ').map(Number) ?? [i / same.length, (i + 1) / same.length]) as [number, number] }; });
   }
 
   const coming = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { coming.unobserve(e.target); need(keyOf(e.target as HTMLElement)).catch((error: unknown) => console.warn('A model could not be loaded.', error)); } }, { rootMargin: '150% 0%' });
   /** Reads the sections and marks of the current page. Returns when its actors are ready. */
   function setPage() {
     sections = [...document.querySelectorAll<HTMLElement>('[data-scene]')].filter((el) => el.getClientRects().length).map((el) => ({ el, hold: [...el.querySelectorAll<HTMLElement>('[data-hold]')].find((h) => h.getClientRects().length) ?? el, air: { ...weather[el.dataset.scene as WeatherName], ...JSON.parse(el.dataset.air ?? '{}') }, video: Number(el.dataset.video ?? 0) }));
-    lights = [...document.querySelectorAll<HTMLElement>('[data-ground="light"]')];
+    // The room in which a light section holds is light as well.
+    lights = [...document.querySelectorAll<HTMLElement>('[data-ground="light"]')].map((el) => el.closest<HTMLElement>('.hold') ?? el);
     quiets = [...document.querySelectorAll<HTMLElement>('[data-quiet]')];
     // A place that this layout does not show has no box, and nobody is asked for it.
     marks = [...document.querySelectorAll<HTMLElement>('[data-actor]')].filter((el) => el.getClientRects().length).map((el) => {
-      const section = el.closest<HTMLElement>('section') ?? el, held = el.closest<HTMLElement>('.shot__hold, .seq__hold'), sticky = held?.getClientRects().length ? held : null, { ask, enter, from, after, at } = el.dataset;
-      return { el, section, ask: JSON.parse(ask ?? '{}'), enter: enter ?? 'here', blocks: blocksOf(el, section), hold: sticky ?? section, holds: !!sticky, from: (from ?? 'back') as MarkData['from'], after: after !== undefined, at: at ? Number(at) : undefined };
+      const section = el.closest<HTMLElement>('section') ?? el, { ask, enter, from, after, at } = el.dataset;
+      return { el, section, ask: JSON.parse(ask ?? '{}'), enter: enter ?? 'here', blocks: blocksOf(el, section), hold: holdOf(el), from: (from ?? 'back') as MarkData['from'], after: after !== undefined, at: at ? Number(at) : undefined };
     });
     lastScroll = scrollY;
     for (const [name, actor] of cast) actor.setMarks(marks.filter((m) => keyOf(m.el) === name));

@@ -115,20 +115,22 @@ html.stage-on .mark img, html.stage-wait .mark img { display: none; }
 /* The first words fill the first screen. The step after them may come close, but it is always pushed down by them, however long they are. */
 .shot--close [data-steps] > :where(:first-child) { min-height: calc(50svh + var(--gap) / 2); margin: calc(var(--gap) / 2 - 50svh) 0 0; padding-top: max(var(--header-h) + var(--s4), 15svh); }
 /* With somebody in the picture who comes along from the section before, the first words follow at once. */
+/* The room above and below the steps decides how long the picture stays: about three quarters of a window. The first words are there when it begins to hold, the last ones when it lets go. */
 .shot--along { --gap: 48svh; }
-.shot--along [data-steps] { padding-top: 6svh; }
+.shot--along [data-steps] { padding-top: 12svh; }
 .shot--along [data-steps] > :where(:first-child) { min-height: var(--gap); margin: 0; }
 :is(.shot--along, .shot--intro) .step { gap: var(--s3); }
 :is(.shot--along, .shot--intro) .step :is(h2, h3) { font-size: min(var(--size-title), 5.8svh); max-width: 15ch; }
 :is(.shot--along, .shot--intro) .step .lead { font-size: min(var(--size-lead), 2.6svh); max-width: 27rem; }
 /* The words before the steps, beside the same picture. */
-.shot--intro .shot__intro { grid-column: 1; grid-row: 1; min-height: 62svh; display: grid; align-content: start; justify-items: start; gap: var(--s4); padding: 7svh 0 var(--s5); }
+.shot--intro .shot__intro { grid-column: 1; grid-row: 1; min-height: 62svh; display: grid; align-content: start; justify-items: start; gap: var(--s4); padding: max(7svh, var(--header-h) + 0.6rem) 0 var(--s5); }
 .shot--intro.shot--left .shot__intro { grid-column: 2; }
 .shot--intro .shot__view { grid-row: 1 / 3; }
 .shot--intro .shot__text { grid-row: 2; }
 .shot--intro [data-steps] { padding-top: 0; }
-/* The next section follows as soon as the last step has been read. */
-:is(.shot--along, .shot--intro) [data-steps] { padding-bottom: 6svh; }
+:is(.shot--along, .shot--intro) [data-steps] { padding-bottom: 24svh; }
+/* Four steps: a little closer together, so that the picture never stays for more than one window. */
+@media (min-width: 64rem) { .shot--along [data-steps]:has(> :nth-child(4)) { --gap: 40svh; padding-bottom: 22svh; } }
 .step { transition: opacity 0.7s ease-out; }
 .step h2 { font-size: var(--size-title); max-width: 13ch; }
 html.js:not([data-motion='reduce']) .step:not([data-active]) { opacity: 0.22; }

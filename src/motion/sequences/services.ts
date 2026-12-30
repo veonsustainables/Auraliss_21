@@ -3,11 +3,11 @@ import gsap from 'gsap';
 import { WIRES, wire } from '../../lib/wires';
 import { alive, all, atEnd, mix, onPhone, part, scrub, settle, show, soft, steps } from './kit';
 
-/** A small sign that draws itself once, when it comes into view. */
+/** A small sign that is drawn, line by line. */
 export function emblem(el: HTMLElement) {
-  const lines = all<SVGPathElement>(el, '.trace');
-  const drawn = gsap.fromTo(lines, { strokeDasharray: '1 1.1', strokeDashoffset: 1.02 }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', stagger: 0.12, scrollTrigger: { trigger: el, start: 'top 82%' } });
-  atEnd(() => { drawn.kill(); lines.forEach((l) => { l.style.cssText = ''; }); });
+  const lines = all<SVGPathElement>(el, '.trace'), n = lines.length;
+  atEnd(() => lines.forEach((l) => { l.style.cssText = ''; }));
+  scrub(el, (p) => { const pen = part(p, 0.04, 0.96) * (n + 1.5); lines.forEach((l, i) => { const k = soft(part(pen, i, i + 2.5)); l.style.strokeDasharray = '1 1.1'; l.style.strokeDashoffset = (1.02 * (1 - k)).toFixed(3); }); });
 }
 
 /* ---------- Electrical and Instrumentation ---------- */
@@ -20,7 +20,7 @@ export function cabinet(el: HTMLElement) {
   if (onPhone()) {
     // Three pictures, and each one moves while it comes in: the drawing is drawn, the panel comes to life, the needles agree.
     atEnd(() => { [...lines, ...numbers, ...rows].forEach((n) => { n.style.cssText = ''; }); dials.forEach((d) => { d.needle.setAttribute('transform', `rotate(${d.at})`); d.ring.style.cssText = ''; }); });
-    const way = (trigger: Element) => ({ trigger, from: 'top 80%', to: 'bottom 74%' });
+    const way = (trigger: Element) => ({ trigger });
     scrub(el, (p) => { const pen = mix(0.1, 1, p) * (lines.length + 3); lines.forEach((l, i) => { l.style.strokeDashoffset = (1.001 - soft(part(pen, i, i + 3))).toFixed(3); }); numbers.forEach((n, i) => { n.style.opacity = part(p, 0.4 + i * 0.05, 0.5 + i * 0.05).toFixed(2); }); }, way(drawing));
     scrub(el, (p) => rows.forEach((r, i) => r.style.setProperty('--on', soft(part(p, 0.3 + i * 0.17, 0.46 + i * 0.17)).toFixed(3))), way(el.querySelector('.inside')!));
     scrub(el, (p) => { at = 2.2 + p * 0.85; }, way(gauges));
@@ -74,7 +74,7 @@ export function tangle(el: HTMLElement) {
 export function pieces(el: HTMLElement) {
   const bits = all(el, '[data-bit]'), n = bits.length;
   atEnd(() => bits.forEach((b) => { b.style.opacity = b.style.transform = ''; }));
-  scrub(el, (p) => bits.forEach((b, i) => show(b, soft(part(p, (i / n) * 0.7, (i / n) * 0.7 + 0.3)), 22)), { trigger: el, from: 'top 88%', to: 'bottom 72%' });
+  scrub(el, (p) => bits.forEach((b, i) => show(b, soft(part(p, (i / n) * 0.7, (i / n) * 0.7 + 0.3)), 22)));
 }
 
 export function builder(el: HTMLElement) {

@@ -5,6 +5,7 @@
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { everyUnit, shareOf, spotOf } from '../lib/timing';
 import { watched } from '../lib/watch';
 
 let box: HTMLElement | null = null;
@@ -19,7 +20,9 @@ export function debug() {
   document.documentElement.append(box);
   let old = '';
   gsap.ticker.add(() => {
-    const rows = [...watched].map((w) => { const r = w.el.getBoundingClientRect(); return { name: w.name, p: w.progress(), top: r.top + scrollY, on: r.bottom > 0 && r.top < innerHeight && r.height > 0 }; }).sort((a, b) => a.top - b.top || a.name.localeCompare(b.name));
+    const on = (el: Element) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.height > 0; };
+    const units = everyUnit().map((u) => ({ name: u.name + (u.pin ? '' : '  (no hold)'), p: shareOf(u), top: spotOf(u, 'enter'), on: on(u.pin ?? u.part ?? u.el) })), acts = [...watched].map((w) => ({ name: `   ${w.name}`, p: w.progress(), top: w.top?.() ?? 0, on: on(w.el) }));
+    const rows = [...units, ...acts].sort((a, b) => a.top - b.top);
     const text = rows.map((r) => `${r.on ? '<b style="color:#2cddcb">' : '<b style="font-weight:400;opacity:.55">'}${`${Math.round(r.p * 100)}%`.padStart(4)}  ${r.name}</b>`).join('\n');
     if (box && text !== old) box.innerHTML = old = text;
   });

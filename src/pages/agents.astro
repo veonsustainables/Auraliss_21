@@ -1,6 +1,7 @@
 ---
 import { link } from '../lib/link';
 import Base from '../layouts/Base.astro';
+import Hold from '../components/Hold.astro';
 import Closing from '../components/Closing.astro';
 import Close from '../components/agents/Close.astro';
 import Duo from '../components/agents/Duo.astro';
@@ -16,25 +17,33 @@ const { ayam, zyren } = agents;
   <Duo />
 
   <!-- He goes close. -->
-  <section class="shot shot--close shot--intro shot--left" data-scene="studioLeft">
+  <Hold name="Agents: he goes close" only="phone">
+  <section class="shot shot--close shot--intro shot--left" data-scene="studioLeft" data-time="Agents: he goes close" data-enter="0.04">
     <div class="shot__intro" data-act="agents/ayam"><h2 class="name-big" data-reveal>{ayam.name}</h2><p class="role" data-rise="0.2">{ayam.role}</p><p class="lead" data-rise="0.3">{ayam.text}</p><div data-rise="0.4"><a class="button button--line" href={link(ayam.href)}>{ayam.label}</a></div></div>
     <div class="shot__view"><div class="shot__hold" data-hold><Close /></div></div>
     <div class="shot__text" data-steps>
       {ayam.steps.map((s, i) => <div class="step" data-act={`agents/${['closer', 'wrong'][i]}`}><h3>{s.title}</h3><p class="lead">{s.text}</p></div>)}
     </div>
   </section>
+  </Hold>
 
   <!-- She steps back. -->
-  <section class="shot shot--close shot--intro" data-scene="studio" data-air='{"floor":0.35}'>
+  <Hold name="Agents: she steps back" only="phone">
+  <section class="shot shot--close shot--intro" data-scene="studio" data-air='{"floor":0.35}' data-time="Agents: she steps back" data-enter="0.04">
     <div class="shot__intro" data-act="agents/zyren"><h2 class="name-big" data-reveal>{zyren.name}</h2><p class="role" data-rise="0.2">{zyren.role}</p><p class="lead" data-rise="0.3">{zyren.text}</p><div data-rise="0.4"><a class="button button--line" href={link(zyren.href)}>{zyren.label}</a></div></div>
     <div class="shot__view"><div class="shot__hold" data-hold><Far /></div></div>
     <div class="shot__text" data-steps>
       {zyren.steps.map((s, i) => <div class="step" data-act={`agents/${['back', 'sense'][i]}`}><h3>{s.title}</h3><p class="lead">{s.text}</p></div>)}
     </div>
   </section>
+  </Hold>
 
+  <Hold name="Agents: the hand-off" only="phone">
   <HandOff />
+  </Hold>
+  <Hold name="Agents: what they work with">
   <Reach />
+  </Hold>
 
   <Closing {...agents.call} href='/contact' />
 </Base>

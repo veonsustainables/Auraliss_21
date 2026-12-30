@@ -43,14 +43,15 @@ const sheet = (scan: number | undefined, twin: boolean) => (scan === undefined ?
 export class MotorActor extends Machine {
   private machine = new Group();
   private parts: { group: Group; light: PartLight; out: number; turns: boolean; shift: Spring }[] = [];
-  private yaw = new Spring(-28, 2.4, 1);
-  private apart = new Spring(0, 2.2, 1);
+  /** What the scroll moves answers within a quarter of a second. */
+  private yaw = new Spring(-28, 9, 1);
+  private apart = new Spring(0, 9, 1);
   private heat = { value: 0 };
   private angle = 0;
   private rate = 0;
   private scan = -9;
   private sensor: Sensor | null = null;
-  private grip = new Spring(0, 3.4, 0.82);
+  private grip = new Spring(0, 9, 0.9);
   private lens = { x: 0, y: 0 };
 
   constructor(name: 'motor' | 'twin', model: Model, env: Texture) {

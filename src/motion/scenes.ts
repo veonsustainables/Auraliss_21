@@ -1,29 +1,24 @@
 /**
- * Scenes with steps. The picture stays in view while the text scrolls past at its normal speed.
- * The step that rests nearest is the one that counts, in both directions. It is worked out from the scroll position alone.
- * A step may tell a machine what to do: <li data-cue='{"motor":{"apart":1}}'>.
+ * Scenes with steps: the picture stays in view while the text scrolls past at its normal speed. The step whose turn it is lights up, in both directions.
+ * Whose turn it is follows from how far the scene has come (src/lib/timing.ts), so the words and what happens beside them always belong together.
  */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { resting } from '../lib/moment';
-import { direct, type ActorName, type Direction } from '../stage/score';
-import { phone } from './tokens';
-
-type Cues = Partial<Record<ActorName, Direction>>;
-const tell = (text: string | undefined, by?: Element) => { for (const [who, direction] of Object.entries(JSON.parse(text || '{}') as Cues) as [ActorName, Direction][]) direct(who, direction, by); };
+import { holdOf, shareOf, spotOf } from '../lib/timing';
 
 export function scenes() {
-  document.querySelectorAll<HTMLElement>('[data-steps]').forEach((list) => {
-    const steps = [...list.children] as HTMLElement[], shot = list.closest<HTMLElement>('.shot') ?? list;
-    let active = -1;
+  document.querySelectorAll<HTMLElement>('.shot [data-steps]').forEach((list) => {
+    const steps = [...list.children] as HTMLElement[], shot = list.closest<HTMLElement>('.shot')!;
+    // At the top of a page the first words are there from the beginning and the last ones when it is over. Further down every text has the same share, and words before the steps count as one more.
+    const opening = shot.matches('.opening'), before = shot.querySelector('.shot__intro') ? 1 : 0;
+    let active = -2;
     const find = () => {
-      let i = 0, best = Infinity;
-      steps.forEach((step, k) => { const d = Math.abs(resting(step)); if (d < best) { best = d; i = k; } });
-      if (i !== active) { active = i; steps.forEach((step, k) => step.toggleAttribute('data-active', k === i)); tell(steps[i]?.dataset.cue, list); }
+      const unit = holdOf(list);
+      if (!unit) return;
+      const p = shareOf(unit), i = opening ? Math.round(p * (steps.length - 1)) : Math.min(steps.length - 1, Math.floor(p * (steps.length + before)) - before);
+      if (i !== active) { active = i; steps.forEach((step, k) => step.toggleAttribute('data-active', k === i)); }
     };
-    ScrollTrigger.create({ trigger: shot, start: 'top bottom', end: 'bottom top', onUpdate: find, onRefresh: find, onToggle: find });
+    const spot = (when: 'from' | 'to') => () => { const unit = holdOf(list); return unit ? spotOf(unit, when) : 0; };
+    ScrollTrigger.create({ trigger: shot, start: spot('from'), end: spot('to'), onUpdate: find, onRefresh: find, onToggle: find });
     find();
   });
-
-  // What a machine is told outside a scene, when its section comes into view.
-  document.querySelectorAll<HTMLElement>('[data-cue-once]').forEach((el) => { ScrollTrigger.create({ trigger: el, start: 'top 62%', once: true, onEnter: () => tell(el.dataset.cueOnce, matchMedia(phone).matches ? el : undefined) }); });
 }

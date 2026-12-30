@@ -11,13 +11,13 @@ import { agents } from '../../data/agents';
 const h = agents.handoff, acts = ['says', 'picks', 'passes', 'decides', 'yours'], turns = [0, ...h.turns, 1];
 ---
 
-<section class="seq handoff" data-scene="studio" data-air='{"auraX":0,"auraY":0.02,"auraR":0.3,"power":0.55}' data-seq="handoff" data-track>
+<section class="seq handoff" data-scene="studio" data-air='{"auraX":0,"auraY":0.02,"auraR":0.3,"power":0.55}' data-seq="handoff" data-time="Agents: the hand-off" data-enter="0.02">
   <div class="say"><div class="captions">{h.steps.map((s, i) => <div data-active={i ? undefined : ''} data-act={`agents/${acts[i]}`} data-span={`${turns[i]} ${turns[i + 1]}`} style={`--n:${i}`}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}</div></div>
   <div class="floor">
   <div class="seq__hold" data-hold>
     <Mark actor="motor" still="nimolink" class="machine" id="hand-machine" ask={{ yaw: -34, clamp: 1, tilt: 1, speed: 0.8 }} describe />
-    <Figure who="ayam" class="sender" left="19%" actSmall="agents/picks" held />
-    <Figure who="zyren" class="taker" after right="-2%" actSmall="agents/decides" held />
+    <Figure who="ayam" class="sender" left="19%" actSmall="agents/picks" alone held />
+    <Figure who="zyren" class="taker" after right="-2%" actSmall="agents/decides" focus held />
     <ol class="tasks">
       {h.tasks.map((t, i) => (
         <li data-done data-yours={i === h.tasks.length - 1 ? '' : undefined}><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"></circle><path d="M7 12.5L10.6 16L17 8.5" pathLength="1"></path></svg><div><b>{t.name}</b><span>{t.text}</span></div></li>

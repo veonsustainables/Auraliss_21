@@ -5,6 +5,7 @@
  */
 import { Object3D, PlaneGeometry, Mesh, ShaderMaterial, Vector3 } from 'three';
 import type { Moment } from '../data/moments';
+import type { Unit } from '../lib/timing';
 import { directionOf, type ActorName, type Direction } from './score';
 import type { Weather } from './weather';
 import { smooth, Spring } from './shared/motion';
@@ -13,15 +14,15 @@ import type { Surroundings } from './shared/materials';
 /** A block of text, and what somebody does beside it. */
 export interface Block {
   el: HTMLElement; moment: Moment;
-  /** The section that holds still around it, and for texts that take turns there: from where to where it is its turn, 0 to 1. */
-  track?: HTMLElement; span?: readonly [number, number];
+  /** What says how far it has come, the same as for the page (src/lib/timing.ts). Where several texts share it, `span` is the part of this one, 0 to 1. */
+  unit: Unit; span: readonly [number, number];
 }
 export interface MarkData {
   el: HTMLElement; section: Element; ask: Direction; enter: string;
   /** Characters: the texts beside this place. */
   blocks: Block[];
-  /** What the place belongs to, and whether that stays in the window while the words scroll. */
-  hold: HTMLElement; holds: boolean;
+  /** What holds still with this place in it, if anything does. */
+  hold: Unit | null;
   /** From where they step up to it: from an edge of the window, or from further back. */
   from: 'left' | 'right' | 'back';
   /** They come from the place before this one, without leaving the window. */

@@ -6,8 +6,8 @@ import { plot } from '../../lib/live';
 const SPAN: Record<string, number> = { vibration: 7, temperature: 26, pressure: 12, current: 8, flow: 7, level: 13 };
 ---
 
-<section class="seq seq--turns signatures" style="--room: 66svh" data-scene="still" data-air='{"auraX":0.5}' data-seq="signatures">
-  <div class="seq__hold">
+<section class="seq seq--turns signatures" data-time="Automation: six handwritings" data-enter="0.04" data-scene="still" data-air='{"auraX":0.5}' data-seq="signatures">
+  <div class="seq__hold" data-hold>
     <div class="head"><h2>{s.title}</h2><p class="seq__note">{s.note}</p></div>
     <ol>
       {s.items.map((it) => (

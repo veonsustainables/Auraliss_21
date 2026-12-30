@@ -1,6 +1,7 @@
 ---
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Builder from '../../components/services/Builder.astro';
@@ -11,7 +12,7 @@ import { application } from '../../data/services';
 
 <Base title={pages.application.title} description={pages.application.summary} page="application" draft="src/data/pages.ts and src/data/services.ts">
   <!-- An app is built in front of you: lines, parts, data, and then both sizes. -->
-  <section class="shot shot--close opening" data-scene="studio">
+  <section class="shot shot--close opening" data-scene="studio" data-time="Application: an app is built">
     <div class="shot__view loose"><div class="shot__hold loose" data-hold><Builder /></div></div>
     <div class="shot__text loose" data-steps>
       <div data-cue="{}">
@@ -23,12 +24,16 @@ import { application } from '../../data/services';
     </div>
   </section>
 
+  <Hold name="Application: what it can become">
   <section class="section" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{application.canTitle}</h2>
     <Rows kind="unfold" items={application.can} />
   </section>
+  </Hold>
 
+  <Hold name="Application: tap here, see it there">
   <Sync />
+  </Hold>
 
   <Closing {...application.call} href="/contact" />
 </Base>

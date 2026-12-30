@@ -7,8 +7,8 @@ const point = (deg: number, r: number) => { const a = ((deg - 90) * Math.PI) / 1
 const arc = (i: number) => `M${point(i * 120 - 54, R)}A${R} ${R} 0 0 1 ${point(i * 120 + 54, R)}`;
 ---
 
-<section class="seq seq--turns dial" style="--room: 24svh" data-scene="silk" data-air='{"auraX":0.4,"power":0.3}' data-seq="dial">
-  <div class="seq__hold">
+<section class="seq seq--turns dial" data-time="Zyren: one role at a time" data-enter="0.06" data-scene="silk" data-air='{"auraX":0.4,"power":0.3}' data-seq="dial">
+  <div class="seq__hold" data-hold>
     <div class="words">
       <h2>{title}</h2>
       <ol>{items.map((r, i) => <li data-active={i === 2 ? '' : undefined}><h3>{r.name}</h3><p>{r.text}</p></li>)}</ol>

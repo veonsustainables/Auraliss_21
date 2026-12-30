@@ -1,7 +1,7 @@
 /**
  * What Ayam and Zyren do beside each block of text. This is the only place to change what they do, feel and wear.
  * One block, one calm action. Its first key is how they stand when the block arrives, the middle one is the action, the last one how it ends.
- * `at` is how far the block has passed: 0 when it arrives, about 0.5 when it is read, 1 when the next one takes over (src/lib/moment.ts).
+ * `at` is how far its section has come: 0 until they can be seen, about 0.1 when it begins to hold, 1 when it lets go (src/lib/timing.ts).
  * How fast they may move, how one action turns into the next, and how they walk is in src/stage/characters/living.ts.
  * `npm run cast` checks the list against the built pages, counts the hard hats and writes docs/expressions.md.
  */
@@ -47,8 +47,8 @@ export const walkWay = {
   options: { open: 2.6, choose: 4, gone: 5 },
   /** The light runs on to the last point. */
   yours: [7.9, 8.6],
-  /** Seconds the walk takes at her own pace, and how much faster than that she goes at most when the page is scrolled quickly. */
-  ends: 8.8, hurry: 5,
+  /** Seconds the walk takes at her own pace. All the times above count in it. */
+  ends: 8.8,
 } as const;
 const walk = (second: number) => second / walkWay.ends;
 

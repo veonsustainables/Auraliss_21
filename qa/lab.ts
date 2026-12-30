@@ -1,4 +1,5 @@
 /** Only for checks: shows one character alone, from any side, on a plain ground, through the same picture pipeline as the site. Never part of the built site. */
+import { unitOf } from '../src/lib/timing';
 import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
 import { createPicture } from '../src/stage/picture';
 import { makeStudio, TURQUOISE } from '../src/stage/shared/studio';
@@ -43,7 +44,7 @@ export async function show(shot: Shot) {
   document.querySelector<HTMLElement>('section')!.style.top = `${-(shot.far ?? 1) * innerHeight}px`;
   const { outfit, ...pose } = shot.ask ?? {}, moment: Moment = shot.moment ? momentOf(shot.moment, shot.who)! : { does: '', outfit, keys: [{ at: 0, face: shot.who === 'ayam' ? 'calm' : 'smirk', pose: 'cross', ...pose }] }, section = document.querySelector('section')!;
   // In a film the mark stays the same, so that nothing begins anew.
-  if (!shot.dt || filmed !== moment) actor.setMarks([{ el: box, section, ask: {}, enter: 'here', from: 'back', after: false, hold: section, holds: false, blocks: [{ el: box, moment }], at: shot.far ?? 1 }]);
+  if (!shot.dt || filmed !== moment) actor.setMarks([{ el: box, section, ask: {}, enter: 'here', from: 'back', after: false, hold: null, blocks: [{ el: box, moment, unit: unitOf(box), span: [0, 1] }], at: shot.far ?? 1 }]);
   if (actor.marks[0]) actor.marks[0].at = shot.far ?? 1;
   filmed = shot.dt ? moment : null;
   actor.root.rotation.set(0, 0, 0);

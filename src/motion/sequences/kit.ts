@@ -4,8 +4,8 @@
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { paced, trackOf } from '../../lib/moment';
-import { watch } from '../../lib/watch';
+import { paced } from '../../lib/moment';
+import { holdOf, shareOf, spotOf, unitOf, type Unit } from '../../lib/timing';
 import { phone } from '../tokens';
 
 export const part = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
@@ -26,34 +26,41 @@ ScrollTrigger.addEventListener('refresh', () => queueMicrotask(() => again.forEa
 /** Something to undo when the page goes away. It comes after the last drawing, so that nothing of it stays behind. */
 export const atEnd = (f: () => void) => { undo.add(f); };
 
-/** The scroll position at which an edge of an element reaches a height of the window: 'top 84%', 'center 46%', 'bottom bottom'. */
-function reaches(el: Element, when: string) {
-  const [edge, height] = when.split(' ') as [string, string], share = (v: string) => (v === 'top' ? 0 : v === 'center' ? 0.5 : v === 'bottom' ? 1 : parseFloat(v) / 100), box = el.getBoundingClientRect();
-  return box.top + scrollY + box.height * share(edge) - innerHeight * share(height);
-}
-/** The end of a movement. In a section that fits the window it is over by the time the section stands in the middle, on every window size. */
-function over(el: Element, from: string, to: string) {
-  const section = el.closest('section'), end = reaches(el, to);
-  if (!section || section.offsetHeight > innerHeight * 1.25) return end;
-  const box = section.getBoundingClientRect();
-  return Math.min(end, Math.max(box.top + scrollY + box.height / 2 - innerHeight / 2, reaches(el, from) + innerHeight * 0.3));
+/** One mark of ScrollTrigger for each unit, however many things move in it. */
+const tied = new Map<Unit, Set<() => void>>();
+/** Calls `run` whenever the unit has come further, or back. */
+function tie(unit: Unit, run: () => void) {
+  const mine = tied.get(unit);
+  if (mine) { mine.add(run); return; }
+  const all = new Set([run]), go = () => all.forEach((f) => f());
+  tied.set(unit, all);
+  ScrollTrigger.create({ id: unit.name, trigger: unit.el, start: () => spotOf(unit, 'from'), end: () => spotOf(unit, 'to'), onUpdate: go, onToggle: go });
+  undo.add(() => tied.delete(unit));
 }
 
-interface Way { from?: string; to?: string; trigger?: Element }
-/** A picture as high as the window moves while it scrolls in, and is finished a moment after it fills the window. Where the words take turns it goes on until the section moves on. What stands at the top of a page begins with the page: there is no way that leads to it. */
-const usual = (el: Element): Way => (onPhone() ? { from: 'top 86%', to: 'bottom 70%' } : el.matches(':first-child') ? {} : el.matches('.seq--turns') ? { from: 'top 55%' } : el.matches('.seq') ? { from: 'top 72%', to: 'bottom 94%' } : {});
-/** Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops. At the top of a page it begins with the page. */
-export function scrub(el: Element, draw: (p: number) => void, way: Way = {}) {
-  // On a phone the sections are longer than the window. What moves is the picture in it, while it scrolls in.
-  const own = onPhone() && !way.trigger ? el.querySelector('[data-picture]') : null, { from = usual(el).from ?? 'top top', to = usual(el).to ?? 'bottom bottom', trigger = el } = own ? { trigger: own } : way;
-  let last = 0;
-  const at = (p: number) => { if (p !== last) draw((last = p)); };
-  draw(0);
-  const reach = ScrollTrigger.create({ trigger, start: from, end: () => (trigger.matches('.seq') || own ? reaches(trigger, to) : over(trigger, from, to)), onUpdate: (t) => at(t.progress) });
-  again.add(() => draw((last = part(scrollY, reach.start, reach.end))));
-  finals.add(() => draw(1));
-  undo.add(watch({ name: (el.closest<HTMLElement>('[data-seq]') ?? (el as HTMLElement)).dataset.seq ?? 'steps', el: trigger, progress: () => last }));
+interface Way {
+  /** Its turn within the section, as shares of the whole: the lights first, then the cards. */
+  span?: readonly [number, number];
+  /** What has to be seen, when it is not the element itself. */
+  trigger?: Element;
+  /** Phones: it has its own time and does not wait for the hold of its section. */
+  alone?: boolean;
 }
+/**
+ * Calls `draw` with 0 to 1 while the section holds. When that is, says src/lib/timing.ts, the same for everything on the site. It is tied to the scroll: when the page stops, it stops.
+ * On a phone, in a long section without a hold, the picture in it has its own time: from the moment it can be seen completely until shortly before it leaves.
+ */
+export function scrub(el: Element, draw: (p: number) => void, { span = [0, 1], trigger, alone }: Way = {}) {
+  const unit = unitOf(trigger ?? (onPhone() && !holdOf(el) ? el.querySelector('[data-picture]') : null) ?? el, nameOf(el), alone);
+  let last = 0;
+  draw(0);
+  const at = () => { const p = part(shareOf(unit), span[0], span[1]); if (p !== last) draw((last = p)); };
+  tie(unit, at);
+  again.add(() => draw((last = part(shareOf(unit), span[0], span[1]))));
+  finals.add(() => draw(1));
+}
+/** What it is called in the debug mode, when no hold around it has a name. */
+const nameOf = (el: Element) => `${document.querySelector<HTMLElement>('main')?.dataset.page ?? ''}: ${el.closest<HTMLElement>('[data-seq]')?.dataset.seq ?? 'picture'}`;
 /** Runs each frame while the element is on screen. Meanwhile it carries data-alive, so that animations in CSS rest with it. */
 export function alive(el: Element, frame: (seconds: number, dt: number) => void) {
   let on = false;
@@ -62,12 +69,15 @@ export function alive(el: Element, frame: (seconds: number, dt: number) => void)
   watch.observe(el);
   finals.add(() => { watch.disconnect(); set(false); });
 }
-/** For a section that holds still (`data-track`): calls `draw` with how far it has come. With `pace` it goes at the pace of Zyren's walk, the same number she walks by (src/lib/moment.ts). */
-export function tracked(track: HTMLElement, draw: (p: number) => void, pace = false) {
-  if (pace) { draw(paced(track)); let last = -1; alive(track, () => { const p = paced(track); if (p !== last) draw((last = p)); }); }
-  else { const go = () => draw(trackOf(track)); ScrollTrigger.create({ trigger: track, start: 'top bottom', end: 'bottom top', onUpdate: go, onToggle: go }); again.add(go); go(); }
+/** Zyren's walk: calls `draw` with the same number she walks by (src/lib/moment.ts), each frame while it can be seen. */
+export function walked(track: HTMLElement, draw: (p: number) => void) {
+  let last = -1;
+  const go = () => { const p = paced(track); if (p !== last) draw((last = p)); };
+  tie(unitOf(track), go);
+  alive(track, go);
+  again.add(go);
+  go();
   finals.add(() => draw(1));
-  undo.add(watch({ name: track.closest<HTMLElement>('[data-seq]')?.dataset.seq ?? 'track', el: track, progress: () => (pace ? paced(track) : trackOf(track)) }));
 }
 /** Words that take turns: `.captions` holds them, and the one with data-active is seen. */
 export function captions(el: ParentNode) {
@@ -79,8 +89,8 @@ export function captions(el: ParentNode) {
 }
 /** For a picture beside scrolling words (`.shot`): calls `draw` with the number of the step, and what lies between two of them. */
 export function steps(el: Element, draw: (f: number) => void) {
-  const shot = el.closest<HTMLElement>('.shot')!, last = shot.querySelectorAll('[data-steps] > *').length - 1;
-  scrub(shot, (p) => draw(p * last));
+  const last = el.closest('.shot')!.querySelectorAll('[data-steps] > *').length - 1;
+  scrub(el, (p) => draw(p * last));
 }
 interface Course { w: number; h: number; long: number; at: { x: number; y: number; far: number }[] }
 const courses = new WeakMap<SVGPathElement, Course>(), sizes = new WeakMap<SVGSVGElement, { frame: number; w: number; h: number }>();

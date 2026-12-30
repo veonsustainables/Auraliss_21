@@ -1,9 +1,7 @@
 /** Automation as a Service: sensors on an existing machine, hardware, software, phone and web. Nothing here controls a machine. */
-import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { bar, needle, plot, type Signal } from '../../lib/live';
-import { ease, time } from '../tokens';
-import { alive, all, along, atEnd, mix, onPhone, part, scrub, settle, soft, trace } from './kit';
+import { alive, all, along, atEnd, mix, onPhone, part, scrub, settle, show, soft, steps, trace } from './kit';
 
 /* ---------- living charts ---------- */
 
@@ -102,11 +100,8 @@ export function journey(el: HTMLElement) {
     trace(stream, 1);
     leds.forEach((l) => { l.dataset.on = ''; });
   });
-  // The steps of the text stand a screen apart, so the picture counts in steps as well.
-  const steps = shot.querySelectorAll('[data-steps] > *').length - 1;
   size();
-  gsap.to({ v: 0 }, { v: steps, ease: 'none', onUpdate() { f = (this.targets()[0] as { v: number }).v; draw(); }, scrollTrigger: { trigger: shot, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true, onRefresh: () => { size(); draw(); } } });
-  draw();
+  steps(el, (v) => { f = v; draw(); });
   // The picture is sticky, so its own place on the page says nothing about when it is seen.
   alive(shot, (t, dt) => { packets(stream, bits, t, part(f, 3.6, 3.8) * (1 - part(f, 4.4, 4.7))); if (f > 3.6) breathe(dt); });
 }
@@ -123,7 +118,7 @@ export function chapter(el: HTMLElement) {
     wires.forEach((w, i) => { const k = part(p, i * 0.1, 0.4 + i * 0.1); trace(w, soft(k)); leds[i]!.toggleAttribute('data-on', k > 0.96); });
     unit?.toggleAttribute('data-sending', p > 0.95);
     panels.forEach((b, i) => { const k = soft(part(p, (i / panels.length) * 0.6, (i / panels.length) * 0.6 + 0.4)); b.style.opacity = k >= 1 ? '' : k.toFixed(3); b.style.transform = k >= 1 ? '' : `translateY(${((1 - k) * 26).toFixed(1)}px)`; });
-  }, { trigger: el, from: 'top 84%', to: 'bottom 74%' });
+  });
   alive(el, (t, dt) => {
     if (p > 0.5) breathe(dt);
     rings.forEach((r, i) => { const k = (t * 0.5 + i * 0.37) % 2.2, on = k < 1 && p >= 1; r.style.transform = `scale(${on ? (1 + k * 1.1).toFixed(2) : 1})`; r.style.opacity = on ? (0.9 * (1 - k)).toFixed(2) : '0.35'; });
@@ -143,7 +138,7 @@ export function signatures(el: HTMLElement) {
     rows.forEach((r) => {
       const n = r.kind === 'vibration' ? 180 : 80, write = () => r.line.setAttribute('d', plot(r.kind, clock * 1.1, { n, span: r.span, upto: Math.max(0.01, r.seen), grow: 1 }));
       let wait = 0;
-      scrub(r.li, (v) => { r.seen = v; write(); }, { trigger: r.li, from: 'top 88%', to: 'bottom 66%' });
+      scrub(r.li, (v) => { r.seen = v; write(); });
       alive(r.li, (_t, dt) => { clock += dt / 2; if ((wait += dt) > 0.03) { wait = 0; write(); } });
     });
     return;
@@ -161,7 +156,7 @@ export function signatures(el: HTMLElement) {
     const n = r.kind === 'vibration' ? 300 : 130;
     r.line.setAttribute('d', plot(r.kind, clock * 1.1, { n, span: r.span, upto: Math.max(0.01, r.seen), grow: 0.25 + 0.75 * r.on }));
   });
-  scrub(el, (v) => { p = v; shape(); }, { from: 'top 30%' });
+  scrub(el, (v) => { p = v; shape(); });
   alive(el, (_t, dt) => { clock += dt; draw(); });
 }
 
@@ -179,7 +174,7 @@ export function views(el: HTMLElement) {
     phone.style.transform = `translateZ(6rem) translateY(${(Math.sin(p * Math.PI) * -3).toFixed(2)}%) rotateY(${(k * -7).toFixed(2)}deg)`;
     const i = Math.min(3, Math.floor(p * 4.02));
     if (i !== now) choose(i);
-  }, { from: 'top 30%' });
+  });
   alive(el, (_t, dt) => breathe(dt));
 }
 
@@ -197,11 +192,13 @@ function alertOnPhone(el: HTMLElement) {
     line.style.transform = `translateX(${(k * 100).toFixed(2)}%)`;
     hit.style.opacity = p > 0.79 ? '1' : '0';
     hit.style.transform = p > 0.79 ? '' : 'scale(2.4)';
-  }, { trigger: plot, from: 'top 82%', to: 'center 48%' });
-  const when = (trigger: Element, start: string, on: (there: boolean) => void) => { on(false); ScrollTrigger.create({ trigger, start, end: 'max', onToggle: (t) => on(t.isActive) }); };
-  when(news, 'top 62%', (there) => { news.toggleAttribute('data-wait', !there); news.toggleAttribute('data-loud', there); });
-  // Her advice lights up. A finger can choose something else, and then it stays that way.
-  when(turn, 'top 82%', (there) => { if (!turn.dataset.mine) press(there ? options.find((o) => o.dataset.best !== undefined)! : null); });
+  }, { trigger: plot, alone: true });
+  // The message is there when the phone can be seen completely. It rings only while somebody can hear it.
+  scrub(el, (p) => { news.toggleAttribute('data-wait', p < 0.3); news.toggleAttribute('data-loud', p >= 0.3 && p < 1); }, { trigger: news, alone: true });
+  // Her advice lights up while she opens her hand. A finger can choose something else, and then it stays that way.
+  let advised = false;
+  press(null);
+  scrub(turn, (p) => { const now = p > 0.5; if (now === advised) return; advised = now; if (!turn.dataset.mine) press(now ? options.find((o) => o.dataset.best !== undefined)! : null); });
 }
 
 export function alert(el: HTMLElement) {
@@ -252,8 +249,7 @@ export function motif(el: HTMLElement) {
     hand.style.transform = h >= 1 ? '' : `translateX(${((1 - h) * 12).toFixed(1)}%)`;
   };
   atEnd(() => { state.k = 1; draw(); bits.forEach((b, i) => { b.setAttribute('transform', home[i]!); b.removeAttribute('opacity'); }); all<SVGElement>(el, '.r-ring').forEach((r) => { r.style.transform = ''; r.style.opacity = ''; }); });
-  // It builds up while it comes in, and is complete when it stands in the middle.
-  scrub(el, (p) => { state.k = p; draw(); }, { from: 'top 85%', to: 'center 52%' });
+  scrub(el, (p) => { state.k = p; draw(); });
   const rings = all<SVGElement>(el, '.r-ring');
   alive(el, (t, dt) => {
     packets(stream, bits, t, part(state.k, 0.9, 1));
@@ -279,6 +275,6 @@ export function feed(el: HTMLElement) {
 export function glyph(el: HTMLElement) {
   const bits = all<SVGRectElement>(el, '[data-bit]'), rest = bits.map((b) => b.getAttribute('transform')!), parts = all(el, 'g');
   atEnd(() => bits.forEach((b, i) => { b.setAttribute('transform', rest[i]!); b.removeAttribute('opacity'); }));
-  gsap.from(parts, { opacity: 0, y: 12, duration: time.reveal, ease: ease.settle, stagger: 0.18, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+  scrub(el, (p) => parts.forEach((g, i) => show(g, soft(part(p, 0.12 + (i / parts.length) * 0.6, 0.4 + (i / parts.length) * 0.6)), 12)));
   alive(el, (t) => bits.forEach((b, i) => { const k = (t * 0.4 + i * 0.5) % 1; b.setAttribute('transform', `translate(${(i ? mix(200, 272, k) : mix(60, 130, k)).toFixed(1)} 45)`); b.setAttribute('opacity', Math.min(1, k * 6, (1 - k) * 6).toFixed(2)); }));
 }

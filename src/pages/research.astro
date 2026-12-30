@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Hold from '../components/Hold.astro';
 import Closing from '../components/Closing.astro';
 import Helix from '../components/seq/Helix.astro';
 import Years from '../components/seq/Years.astro';
@@ -21,10 +22,10 @@ const loops = [
 
   <!-- One question fills the screen at a time. -->
   {researchTopics.map((topic, i) => (
-    <section class="question" data-scene={i === 1 ? 'silk' : 'still'} data-air={JSON.stringify({ auraX: [0.6, -0.5, 0.4][i % 3], power: 0.36 })}>
+    <Hold name={`Research: question ${i + 1}`} short><section class={`question ${i % 2 ? 'question--flip' : ''}`} data-scene={i === 1 ? 'silk' : 'still'} data-air={JSON.stringify({ auraX: [0.6, -0.5, 0.4][i % 3], power: 0.36 })}>
       <div class="asked" data-seq="loop"><h2 data-reveal>{topic.title}</h2><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="trace" d={loops[i % 3]}></path></svg></div>
       <p class="lead" data-rise>{topic.text}</p>
-    </section>
+    </section></Hold>
   ))}
 
   <section class="section papers" data-ground="light" data-scene="day">
@@ -32,8 +33,12 @@ const loops = [
     <p class="lead" data-rise>{notes.papers}</p>
   </section>
 
+  <Hold name="Research: what we read">
   <Helix />
+  </Hold>
+  <Hold name="Research: five years">
   <Years />
+  </Hold>
 
   <Closing {...notes.call} href='/contact' />
 </Base>
@@ -43,8 +48,8 @@ const loops = [
   .open h1 { max-width: 10ch; }
   .open .lead { justify-self: end; }
   .question { position: relative; min-height: 46svh; padding: var(--s5) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: end; align-content: center; }
-  .question:nth-of-type(odd) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
-  .question:nth-of-type(odd) .asked { order: 2; }
+  .question--flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .question--flip .asked { order: 2; }
   .asked { position: relative; justify-self: start; padding: 2.2rem 0; margin: -2.2rem 0; }
   .asked svg { position: absolute; max-width: none; inset: -2% -2.6rem -4%; width: calc(100% + 5.2rem); height: 106%; overflow: visible; pointer-events: none; }
   .asked path { stroke-width: 2; opacity: 0.85; }
@@ -53,9 +58,9 @@ const loops = [
   @media (max-width: 63.99rem) {
     .open { min-height: 78svh; gap: var(--s4); padding-bottom: var(--s6); }
     .open .lead { justify-self: start; }
-    .question, .question:nth-of-type(odd), .papers { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
-    .question, .question:nth-of-type(odd) { min-height: 0; padding: var(--s6) var(--gutter); }
-    .question:nth-of-type(odd) .asked { order: 0; }
+    .question, .question--flip, .papers { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+    .question, .question--flip { min-height: 0; padding: var(--s6) var(--gutter); }
+    .question--flip .asked { order: 0; }
     .question h2 { font-size: clamp(2.1rem, 9vw, 3.5rem); line-height: 1.06; }
     .asked { padding: 1.6rem 0; margin: -1rem 0; }
     .asked svg { inset: 0 -0.9rem; width: calc(100% + 1.8rem); height: 100%; }

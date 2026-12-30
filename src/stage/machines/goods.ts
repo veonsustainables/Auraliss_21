@@ -34,7 +34,7 @@ function gear(teeth: number, r: number, tooth: number, hole: number, depth: numb
 export class GoodsActor extends Machine {
   private bench = new Group();
   private things: Thing[] = [];
-  private yaw = new Spring(0, 2, 1);
+  private yaw = new Spring(0, 9, 1);
   private lens = { x: 0, y: 0 };
   /** The three boards of the phone version, and where everything stands without them. */
   private shelf = new Group();

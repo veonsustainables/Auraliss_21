@@ -3,6 +3,7 @@
 import { link } from '../../lib/link';
 import '../../styles/sequences.css';
 import Figure from '../Figure.astro';
+import Hold from '../Hold.astro';
 import { agents } from '../../data/agents';
 import { pages } from '../../data/pages';
 ---
@@ -14,7 +15,7 @@ import { pages } from '../../data/pages';
     <p class="lead" data-rise="0.4">{pages.agents.summary}</p>
     <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
   </div>
-  <div class="floor" data-act="agents/duo">
+  <Hold name="Agents: one goes close, one keeps the distance"><div class="floor" data-act="agents/duo">
     <div class="seq__hold" data-hold data-stay>
       <div class="spot spot--a" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
       <div class="spot spot--z" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
@@ -22,7 +23,7 @@ import { pages } from '../../data/pages';
       <Figure who="ayam" left="calc(60% - var(--stature) * 0.25)" held describe />
       <Figure who="zyren" from="right" left="calc(86% - var(--stature) * 0.3)" held describe />
     </div>
-  </div>
+  </div></Hold>
 </section>
 
 <style>

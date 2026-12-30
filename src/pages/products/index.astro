@@ -1,6 +1,7 @@
 ---
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Closing from '../../components/Closing.astro';
 import Arrivals from '../../components/products/Arrivals.astro';
 import Figure from '../../components/Figure.astro';
@@ -18,8 +19,11 @@ const { ayam, zyren } = products;
     <p class="lead" data-rise="0.4">{pages.products.summary}</p>
   </section>
 
+  <Hold name="Products: all six">
   <Arrivals />
+  </Hold>
 
+  <Hold name="Products: Ayam">
   <section class="meet" data-scene="studioLeft" data-act="products/ayam">
     <Figure who="ayam" column from="left" describe />
     <div class="words">
@@ -29,7 +33,9 @@ const { ayam, zyren } = products;
       <div data-rise="0.4"><a class="button button--line" href={link(ayam.href)}>{ayam.label}</a></div>
     </div>
   </section>
+  </Hold>
 
+  <Hold name="Products: Zyren">
   <section class="meet meet--right" data-scene="studio" data-act="products/zyren">
     <div class="words">
       <h2 class="name" data-reveal="0.1">{zyren.name}</h2>
@@ -39,10 +45,14 @@ const { ayam, zyren } = products;
     </div>
     <Figure who="zyren" column from="right" describe />
   </section>
+  </Hold>
 
+  <Hold name="Products: same moment" short only="wide">
   <section class="section gap" data-scene="still"><h2 class="title twice" data-seq="converge" data-text={products.pairTitle}>{products.pairTitle}</h2></section>
+  </Hold>
 
-  <section class="shot shot--close shot--along pair" data-scene="studio">
+  <Hold name="Products: two points of view" only="phone">
+  <section class="shot shot--close shot--along pair" data-scene="studio" data-time="Products: two points of view" data-enter="0.04">
     <div class="shot__view"><div class="shot__hold" data-hold data-stay>
       <Figure who="ayam" left="1%" held />
       <Figure who="zyren" right="0" from="right" held />
@@ -53,9 +63,14 @@ const { ayam, zyren } = products;
       ))}
     </ol>
   </section>
+  </Hold>
 
+  <Hold name="Products: listen in" enter={0.06}>
   <Talk />
+  </Hold>
+  <Hold name="Products: same centre">
   <Orbits />
+  </Hold>
 
   <Closing {...products.call} href='/contact' />
 </Base>
@@ -72,8 +87,10 @@ const { ayam, zyren } = products;
   .words .lead { max-width: 26rem; margin: var(--s2) 0 var(--s3); }
   .gap { padding-bottom: var(--s6); overflow-x: clip; }
   /* One sentence from two points of view. The two pictures of it stand side by side, then they are one. They never lie on each other. */
-  .twice { position: relative; --off: 0; color: rgb(255 255 255 / calc(1 - var(--off) * 2.4)); width: max-content; max-width: min(16ch, 100%); }
+  .twice { position: relative; --off: 0; color: rgb(255 255 255 / calc((0.75 - var(--off)) * 3.3)); width: max-content; max-width: min(16ch, 100%); }
   .twice::before, .twice::after { content: attr(data-text) / ''; position: absolute; inset: 0; opacity: calc((var(--off) - 0.45) * 3); }
+  /* Hers goes, his stays where it is and turns white. So there is always something to read. */
+  .twice.twice::before { opacity: calc((var(--off) - 0.18) * 4); }
   .twice::before { color: var(--turquoise); }
   .twice::after { color: var(--white); transform: translateX(calc(104% + (var(--off) - 0.45) * 12vw)); }
   @media (max-width: 63.99rem) {

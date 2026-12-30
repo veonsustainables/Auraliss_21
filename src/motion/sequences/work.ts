@@ -31,7 +31,7 @@ export function throughput(el: HTMLElement) {
     trace(mark, settle(part(p, 0.46, 0.6)));
     show(tags[0]!, part(p, 0.1, 0.2));
     show(tags[1]!, part(p, 0.48, 0.58));
-  }, { from: 'top 98%', to: 'center 46%' });
+  });
 }
 
 /** Two drawings of one machine. The wheels of the twin run behind and overshoot a little less each time, until every tooth lies on its tooth. */

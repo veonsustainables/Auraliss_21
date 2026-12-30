@@ -1,6 +1,7 @@
 ---
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Figure from '../../components/Figure.astro';
@@ -14,6 +15,7 @@ import { ayam } from '../../data/products';
 
 <Base title={pages.ayam.title} description={pages.ayam.summary} page="ayam" draft="src/data/pages.ts and src/data/products.ts">
   <!-- He is here from the first moment, beside his name. This page and Zyren's are the only ones with somebody on the first screen. -->
+  <Hold name="Ayam: his name">
   <section class="shot first" data-scene="studio" data-act="ayam/hero">
     <div class="shot__text">
       <div>
@@ -24,18 +26,22 @@ import { ayam } from '../../data/products';
     </div>
     <div class="shot__view"><div class="shot__hold" data-hold data-stay><Figure who="ayam" class="star" grow={1.2} held describe /></div></div>
   </section>
+  </Hold>
 
   <!-- A turntable. He comes down onto it from the first screen, and the four lines pass beside him. -->
-  <section class="shot shot--close shot--along table" data-scene="studio">
+  <Hold name="Ayam: the turntable" only="phone">
+  <section class="shot shot--close shot--along table" data-scene="studio" data-time="Ayam: the turntable" data-enter="0.03">
     <div class="shot__view"><div class="shot__hold" data-hold><Turntable /></div></div>
     <div class="shot__text" data-steps>
       {ayam.steps.map((step, i) => <div class="step" data-act={`ayam/${['looks', 'doubts', 'cause', 'knows'][i]}`}><h2>{step.title}</h2><p class="lead">{step.text}</p></div>)}
     </div>
   </section>
+  </Hold>
 
-  <section class="section open" data-scene="hall" data-cue-once='{"motor":{"apart":1,"yaw":-20}}'>
+  <Hold name="Ayam: the open machine">
+  <section class="section open" data-scene="hall" data-seq="open">
     <div class="head"><h2 class="title" data-reveal>{ayam.openTitle}</h2><p class="lead" data-rise>{ayam.openText}</p></div>
-    <div class="apart">
+    <div class="apart" data-picture>
       <Mark actor="motor" class="machine only-wide" ask={{ yaw: -30, speed: 0.35 }} describe />
       <Mark actor="motor" class="machine only-phone" still="apart" ask={{ yaw: -72, apart: 0.9, speed: 0.35, upright: 1 }} describe />
       <ul class="parts" data-parts data-rise="children">
@@ -43,17 +49,26 @@ import { ayam } from '../../data/products';
       </ul>
     </div>
   </section>
+  </Hold>
 
+  <Hold name="Ayam: the measures">
   <Measure />
+  </Hold>
 
+  <Hold name="Ayam: what he is good at">
   <section class="section" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{ayam.doesTitle}</h2>
     <Rows kind="loupe" items={ayam.does} />
   </section>
+  </Hold>
 
+  <Hold name="Ayam: every part">
   <PartsTree />
+  </Hold>
 
+  <Hold name="Ayam: last words">
   <Closing {...ayam.call} act="ayam/closing"><Figure who="ayam" right="4vw" from="right" /></Closing>
+  </Hold>
 </Base>
 
 <style>

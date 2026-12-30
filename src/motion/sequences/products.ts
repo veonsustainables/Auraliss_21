@@ -5,28 +5,25 @@ import { joined, strand } from '../../lib/fan';
 import { plot, type Signal } from '../../lib/live';
 import { wayAt } from '../../lib/moment';
 import { direct, seen } from '../../stage/score';
-import { alive, all, along, atEnd, captions, mix, onPhone, part, scrub, settle, show, soft, steps, tracked, trace } from './kit';
+import { alive, all, along, atEnd, captions, mix, onPhone, part, scrub, settle, show, soft, steps, trace, walked } from './kit';
 
-/** A sheet of light passes over a thing once, in its own time. */
+/** A sheet of light passes over a thing once, when the page opens on it. Whoever scrolls on or comes back further down does not wait for it. */
 function sweep(who: 'motor' | 'goods', seconds = 2.2, delay = 0) {
-  const s = { v: 0 };
-  gsap.killTweensOf(s);
-  gsap.to(s, { v: 1, duration: seconds, delay, ease: 'power1.inOut', onStart: () => direct(who, { scan: 0 }), onUpdate: () => direct(who, { scan: s.v }), onComplete: () => direct(who, { scan: undefined }) });
+  if (scrollY > innerHeight * 0.3) return;
+  const s = { v: 0 }, over = () => direct(who, { scan: undefined }), light = gsap.to(s, { v: 1, duration: seconds, delay, ease: 'power1.inOut', onUpdate: () => { if (scrollY > innerHeight * 0.3) { light.kill(); over(); } else direct(who, { scan: s.v }); }, onComplete: over });
 }
+/** The same sheet, moved by the scroll: `k` from 0 to 1. Before and after it there is none. */
+const sheet = (who: 'motor', k: number) => direct(who, { scan: k > 0 && k < 1 ? k : undefined });
 
 /* ---------- Nimolink ---------- */
 
 export function clamp(el: HTMLElement) {
   const machine = el.querySelector<HTMLElement>('.machine')!, rows = all(el, '.waves li').map((li) => { const line = li.querySelector<SVGPathElement>('path')!; return { li, line, kind: line.dataset.signal as Signal, span: Number(line.dataset.span), rest: line.getAttribute('d')!, k: 0 }; }), small = onPhone();
-  let held = false, clock = 0;
+  let clock = 0;
   if (small) {
-    // The arms close while the motor passes. Each signal rises when its row comes into the window.
-    rows.forEach((r) => scrub(r.li, (p) => { r.k = soft(p); }, { trigger: r.li, from: 'top 92%', to: 'bottom 70%' }));
-    scrub(el, (p) => {
-      direct('motor', { yaw: mix(-62, -26, soft(p)), clamp: part(p, 0.25, 0.85), tilt: 1 });
-      const now = p > 0.88;
-      if (now !== held) { held = now; if (now) sweep('motor', 1.1); }
-    }, { trigger: machine, from: 'top 96%', to: 'center 36%' });
+    // The arms close while the page holds. Each signal rises when its row can be seen.
+    rows.forEach((r) => scrub(r.li, (p) => { r.k = soft(p); }, { trigger: r.li, alone: true }));
+    scrub(machine, (p) => { direct('motor', { yaw: mix(-62, -26, soft(p)), clamp: part(p, 0.2, 0.74), tilt: 1 }); sheet('motor', part(p, 0.76, 1)); });
     atEnd(() => rows.forEach((r) => r.line.setAttribute('d', r.rest)));
   } else {
   atEnd(() => { machine.style.transform = ''; rows.forEach((r) => { r.li.style.cssText = ''; r.line.setAttribute('d', r.rest); }); });
@@ -36,8 +33,7 @@ export function clamp(el: HTMLElement) {
     const up = soft(part(f, 1.12, 1.5));
     direct('motor', { yaw: mix(mix(-66, -26, soft(part(f, 0, 0.95))), -34, up), clamp: part(f, 0.3, 0.92), tilt: 1 });
     machine.style.transform = `translateY(${(-up * (small ? 15 : 30)).toFixed(2)}svh) scale(${mix(1, small ? 0.62 : 0.68, up).toFixed(3)})`;
-    const now = f > 0.93;
-    if (now !== held) { held = now; if (now) sweep('motor', 1.1); }
+    if (f > 0.9) sheet('motor', part(f, 0.94, 1.3));
     rows.forEach((r, i) => { r.k = soft(part(f, 1.3 + i * 0.16, 1.66 + i * 0.16)); r.li.style.opacity = r.k.toFixed(3); r.li.style.transform = `translateY(${((1 - r.k) * 5).toFixed(2)}svh)`; });
   });
   }
@@ -197,7 +193,7 @@ export function bridge(el: HTMLElement) {
 }
 
 /** Phones: the way runs down from you, the companies rise on it one after the other, work goes out to each, and its status comes back. */
-export function reach(el: HTMLElement) {
+export function ways(el: HTMLElement) {
   const ways = el.querySelector<HTMLElement>('.ways')!, trunk = ways.querySelector<HTMLElement>('.trunk')!, pulse = ways.querySelector<HTMLElement>('.pulse')!, firms = all(ways, '[data-firm]').map((li) => ({ li, house: li.querySelector<SVGElement>('.house')!, name: li.querySelector<HTMLElement>('b')!, sent: li.querySelector<HTMLElement>('[data-sent]')!, back: li.querySelector<HTMLElement>('[data-back]')! })), n = firms.length;
   let p = 0, high = trunk.offsetHeight, clock = 0;
   atEnd(() => { [trunk, pulse, ...firms.flatMap((f) => [f.house, f.name, f.sent, f.back])].forEach((q) => { q.style.cssText = ''; }); firms.forEach((f) => f.li.style.removeProperty('--way')); });
@@ -246,9 +242,8 @@ export function flow(el: HTMLElement) {
 export function turntable(el: HTMLElement) {
   const wheel = el.querySelector<SVGGElement>('[data-wheel]')!;
   atEnd(() => { wheel.style.transform = ''; });
-  // On a phone it turns while it passes, and the lines come after it.
-  if (onPhone()) { scrub(el, (p) => { wheel.style.transform = `rotate(${(p * 180).toFixed(2)}deg)`; }, { from: 'top 96%', to: 'bottom 8%', trigger: el }); return; }
-  scrub(el.closest('.shot')!, (p) => { wheel.style.transform = `rotate(${(p * 360).toFixed(2)}deg)`; }, { from: 'top 60%' });
+  const far = onPhone() ? 180 : 360;
+  scrub(el, (p) => { wheel.style.transform = `rotate(${(p * far).toFixed(2)}deg)`; });
 }
 
 /* ---------- Zyren ---------- */
@@ -257,7 +252,7 @@ export function turntable(el: HTMLElement) {
 export function walk(el: HTMLElement) {
   const world = el.querySelector<HTMLElement>('[data-world]')!, points = all(el, '.points li'), way = el.querySelector<SVGPathElement>('[data-way]')!, branches = all<SVGPathElement>(el, '[data-branch]'), options = all(el, '.options li'), lines = all(el, '.now li'), dots = all(el, '[data-dot]'), at = walkWay.points.map((x) => x / 100), small = onPhone(), [, two] = walkWay.legs, { open, choose, gone } = walkWay.options;
   atEnd(() => { world.style.transform = ''; points.forEach((li) => { li.dataset.lit = ''; }); [way, ...branches].forEach((l) => { trace(l, 1); l.style.opacity = ''; }); options.forEach((o) => { ['opacity', 'transform', 'background', 'color', 'boxShadow'].forEach((k) => { o.style[k as 'opacity'] = ''; }); }); });
-  tracked(el.querySelector<HTMLElement>('.room')!, (p) => {
+  walked(el.querySelector<HTMLElement>('.room')!, (p) => {
     const t = p * walkWay.ends, x = wayAt(p), arrived = soft(part(t, ...walkWay.yours));
     // The light runs a little ahead of her, and at the end on to the point that is yours.
     trace(way, mix(Math.max(0, (Math.min(at[4]!, x + 0.02) - at[0]!) / (at[5]! - at[0]!)), 1, arrived));
@@ -277,7 +272,7 @@ export function walk(el: HTMLElement) {
       o.style.background = mine && picked < 0.5 ? 'rgb(0 0 0 / 0.75)' : '';
       o.style.color = mine && picked < 0.5 ? 'var(--white)' : '';
     });
-  }, true);
+  });
 }
 
 /* ---------- all six ---------- */

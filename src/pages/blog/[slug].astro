@@ -2,6 +2,7 @@
 import { link } from '../../lib/link';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Rail from '../../components/seq/Rail.astro';
 
 export async function getStaticPaths() {
@@ -25,11 +26,13 @@ const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UT
     <div class="prose" data-rise="0.5"><Content /></div>
   </article>
 
+  <Hold name="Post: read next" short>
   <section class="section next" data-seq="peel" data-ground="light" data-scene="day">
     <a href={link(`/blog/${next.id}`)}><p data-rise>Read next</p><h2 data-reveal>{next.data.title}</h2></a>
     <i class="corner" aria-hidden="true"></i>
     <div data-rise><a class="button button--line" href={link('/blog')}>All posts</a></div>
   </section>
+  </Hold>
 </Base>
 
 <style>

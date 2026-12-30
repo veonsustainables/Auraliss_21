@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Flow from '../../components/products/Flow.astro';
@@ -10,15 +11,23 @@ import { twin } from '../../data/services';
 ---
 
 <Base title={pages.auraflow.title} description={pages.auraflow.summary} page="auraflow" draft="src/data/pages.ts and src/data/services.ts">
+  <Hold name="Auraflow: the twin is built" only="phone">
   <Flow />
+  </Hold>
 
+  <Hold name="Auraflow: what you can try">
   <section class="section" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{twin.testTitle}</h2>
     <Rows kind="undo" items={twin.tests} />
   </section>
+  </Hold>
 
+  <Hold name="Auraflow: both move as one">
   <InStep />
+  </Hold>
+  <Hold name="Auraflow: four futures">
   <Futures />
+  </Hold>
 
   <Closing {...twin.call} href='/contact' />
 </Base>

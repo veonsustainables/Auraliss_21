@@ -1,6 +1,7 @@
 ---
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Clamp from '../../components/products/Clamp.astro';
@@ -11,7 +12,8 @@ import { nimolink } from '../../data/products';
 
 <Base title={pages.nimolink.title} description={pages.nimolink.summary} page="nimolink" draft="src/data/pages.ts and src/data/products.ts">
   <!-- One continuous shot: a motor turns into the light, the sensor closes around it, and it starts to talk. -->
-  <section class="shot shot--close opening" data-scene="studio">
+  <Hold name="Nimolink: it closes around the motor" only="phone">
+  <section class="shot shot--close opening" data-scene="studio" data-time="Nimolink: it closes around the motor">
     <div class="shot__view loose"><div class="shot__hold loose" data-hold><Clamp /></div></div>
     <div class="shot__text loose" data-steps>
       <div data-cue="{}">
@@ -22,18 +24,25 @@ import { nimolink } from '../../data/products';
       {nimolink.steps.map((s) => <div class="step" data-cue="{}"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}
     </div>
   </section>
+  </Hold>
 
+  <Hold name="Nimolink: what it listens to">
   <section class="section" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{nimolink.hearsTitle}</h2>
     <Rows kind="tremble" items={nimolink.hears} />
   </section>
+  </Hold>
 
+  <Hold name="Nimolink: what a vibration is made of">
   <Spectrum />
+  </Hold>
 
+  <Hold name="Nimolink: where its readings go">
   <section class="section" data-scene="still">
     <h2 class="title" data-reveal>{nimolink.goesTitle}</h2>
     <Rows kind="pluck" items={nimolink.goes} />
   </section>
+  </Hold>
 
   <Closing {...nimolink.call} href="/contact" />
 </Base>

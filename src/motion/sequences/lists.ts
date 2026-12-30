@@ -1,14 +1,17 @@
 /** Lists and headings that used to fade in. Each one has a movement of its own, and the scroll drives it. */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { holdOf } from '../../lib/timing';
 import { alive, all, atEnd, mix, onPhone, part, scrub, settle, soft, trace } from './kit';
 
 const rowsOf = (el: Element) => all(el, '.rows > *');
 const dim = (r: HTMLElement, k: number, from = 0.28) => { r.style.opacity = k >= 1 ? '' : mix(from, 1, k).toFixed(3); };
 /** One row after the other. `k` is how far this row has come. */
-function each(el: Element, rows: HTMLElement[], draw: (row: HTMLElement, k: number, i: number) => void, way = {}) {
+function each(el: Element, rows: HTMLElement[], draw: (row: HTMLElement, k: number, i: number) => void) {
   const n = rows.length, old = rows.map(() => -1);
-  scrub(el, (p) => rows.forEach((r, i) => { const k = part(p * (n + 0.6), i, i + 1.6); if (k === old[i]) return; old[i] = k; draw(r, k, i); }), { from: 'top 84%', to: 'bottom 66%', ...way });
+  // A list without a hold is longer than the window. There every row has its own time.
+  if (!holdOf(el)) { rows.forEach((r, i) => scrub(r, (k) => draw(r, k, i))); return; }
+  scrub(el, (p) => rows.forEach((r, i) => { const k = part(p * (n + 0.6), i, i + 1.6); if (k === old[i]) return; old[i] = k; draw(r, k, i); }));
 }
 /** Splits the words of an element into letters. Screen readers keep the whole words. */
 function letters(el: HTMLElement) {
@@ -70,7 +73,7 @@ export function loupe(el: HTMLElement) {
         n.style.transform = h < 0.01 || Math.abs(d) > 5 ? '' : `translateX(${(d * Math.exp(-d * d * 0.32) * size * 0.5 * h).toFixed(1)}px) scale(${(1 + 0.62 * h * Math.exp(-d * d)).toFixed(3)})`;
       });
     });
-  }, { from: 'top 78%', to: 'bottom 52%' });
+  });
 }
 
 /** Eidos, "Three questions": the lens of a camera finds its focus, one row at a time. */
@@ -111,30 +114,29 @@ export function tremble(el: HTMLElement) {
       n.style.transform = h < 0.02 || k >= 1 ? '' : `translateY(${y.toFixed(3)}em)`;
     });
     dim(r, part(k, 0, 0.4));
-  }, { to: 'bottom 56%' });
+  });
 }
 
 /** Nimolink, "Where its readings go": a drop of light falls through the rules, and each one swings behind it. */
 export function pluck(el: HTMLElement) {
-  const rows = rowsOf(el), drop = el.querySelector<HTMLElement>('.bead')!, strings = rows.map((r) => ({ r, line: r.querySelector('path')!, d: 0, held: false, top: 0 })), x = onPhone() ? 950 : 470, REACH = 30;
+  const rows = rowsOf(el), drop = el.querySelector<HTMLElement>('.bead')!, strings = rows.map((r) => ({ r, line: r.querySelector('path')!, top: 0 })), x = onPhone() ? 950 : 470, REACH = 30;
   let high = 0;
   const measure = () => { strings.forEach((s) => { s.top = s.r.offsetTop; }); high = el.offsetHeight; };
   measure();
   ScrollTrigger.addEventListener('refresh', measure);
-  atEnd(() => { ScrollTrigger.removeEventListener('refresh', measure); strings.forEach((s) => { gsap.killTweensOf(s); s.line.setAttribute('d', 'M0 40H1000'); s.r.style.opacity = ''; }); drop.style.cssText = ''; });
-  // Under the drop the string is pulled to a point. When it lets go, the whole string swings.
-  const draw = (s: (typeof strings)[number]) => s.line.setAttribute('d', s.held ? `M0 40L${x} ${(40 + s.d).toFixed(1)}L1000 40` : `M0 40Q500 ${(40 + s.d * 1.6).toFixed(1)} 1000 40`);
+  atEnd(() => { ScrollTrigger.removeEventListener('refresh', measure); strings.forEach((s) => { s.line.setAttribute('d', 'M0 40H1000'); s.r.style.opacity = ''; }); drop.style.cssText = ''; });
+  // Under the drop the string is pulled to a point. When it lets go, the whole string swings, less and less the further the drop has fallen.
+  const line = (deep: number, p: number) => { if (deep > 0 && deep < REACH && p < 1) return `M0 40L${x} ${(40 + deep).toFixed(1)}L1000 40`; const far = deep - REACH, d = deep <= 0 || p >= 1 ? 0 : REACH * Math.exp(-far / 34) * Math.cos(far / 7); return Math.abs(d) < 0.15 ? 'M0 40H1000' : `M0 40Q500 ${(40 + d * 1.6).toFixed(1)} 1000 40`; };
   scrub(el, (p) => {
     const y = mix(-70, high, p);
     drop.style.transform = `translateY(${y.toFixed(1)}px)`;
     drop.style.opacity = (part(p, 0, 0.06) * (1 - part(p, 0.93, 1))).toFixed(3);
     strings.forEach((s) => {
-      const deep = y - s.top, held = deep > 0 && deep < REACH && p < 1;
-      if (held) { gsap.killTweensOf(s); s.held = true; s.d = deep; draw(s); }
-      else if (s.held) { s.held = false; gsap.to(s, { d: 0, duration: 1.3, ease: 'elastic.out(1.2, 0.16)', onUpdate: () => draw(s) }); }
+      const deep = y - s.top;
+      s.line.setAttribute('d', line(deep, p));
       dim(s.r, part(deep, -10, REACH));
     });
-  }, { from: 'top 74%', to: 'bottom 56%' });
+  });
 }
 
 /** Zyren, "What she keeps an eye on": an eye opens in each row, and follows the cursor. */
@@ -185,13 +187,15 @@ export function sorted(el: HTMLElement) {
   atEnd(() => { ScrollTrigger.removeEventListener('refresh', measure); rows.forEach((r) => { r.style.transform = ''; r.style.opacity = ''; }); });
   scrub(el, (p) => {
     const f = p * moves.length, s = Math.min(moves.length - 1, Math.floor(f)), k = f - s, go = soft(part(k, 0.3, 0.7)), out = Math.min(1, part(k, 0.05, 0.32), 1 - part(k, 0.68, 0.95));
+    // When the last one has found its place, all of them can be read.
+    const done = s === moves.length - 1 ? part(k, 0.6, 0.96) : 0;
     rows.forEach((r, i) => {
       const y = mix(places[s]![i]!, places[s + 1]![i]!, go) - places.at(-1)![i]!, mine = moves[s] === i;
       r.style.transform = p >= 1 ? '' : `translate(${(mine ? out * (small ? 5 : 7) : 0).toFixed(2)}%, ${y.toFixed(1)}px)`;
       // The one that moves is lifted out of the list, so no two lines are ever on top of each other.
-      r.style.opacity = p >= 1 ? '' : mine ? (1 - out).toFixed(3) : i < (moves[s] ?? 0) ? '' : '0.45';
+      r.style.opacity = p >= 1 ? '' : mine ? (1 - out).toFixed(3) : i < (moves[s] ?? 0) ? '' : mix(0.45, 1, done).toFixed(3);
     });
-  }, { from: 'top 74%', to: small ? 'bottom 84%' : 'top 16%' });
+  });
 }
 
 /** Home, "Where does it hurt?": every rule is broken. It heals, and there is the answer. */
@@ -216,19 +220,19 @@ export function books(el: HTMLElement) {
     c.style.transformOrigin = '0 50%';
     c.style.transform = k >= 1 ? '' : `perspective(75rem) rotateY(${((1 - open) * -88).toFixed(2)}deg)`;
     c.style.opacity = k >= 1 ? '' : Math.min(1, open * 1.6).toFixed(3);
-  }, { from: 'top 88%', to: onPhone() ? 'bottom 80%' : 'center 56%' });
+  });
 }
 
 /** Research: a pen draws a loop around the question, and does not quite close it. */
 export function loop(el: HTMLElement) {
   const line = el.querySelector<SVGPathElement>('path')!;
   atEnd(() => trace(line, 1));
-  scrub(el, (p) => trace(line, soft(p)), { from: 'top 74%', to: 'center 44%' });
+  scrub(el, (p) => trace(line, soft(p)));
 }
 
 /** Products, "Same moment, two points of view": two pictures of one sentence become one. */
 export function converge(el: HTMLElement) {
-  scrub(el, (p) => { const off = 1 - soft(p); el.style.setProperty('--off', off.toFixed(4)); }, { from: 'top 88%', to: 'center 48%' });
+  scrub(el, (p) => { const off = 1 - soft(p); el.style.setProperty('--off', off.toFixed(4)); });
   atEnd(() => el.style.removeProperty('--off'));
 }
 
@@ -239,7 +243,7 @@ export function carriage(el: HTMLElement) {
     const at = k >= 1 ? 1 : Math.floor(part(k, 0, 0.92) * clicks) / clicks;
     r.style.translate = at >= 1 ? '' : `${((1 - at) * (onPhone() ? 5 : 62)).toFixed(2)}% 0`;
     r.style.opacity = at >= 1 ? '' : mix(0.2, 1, at).toFixed(3);
-  }, { from: 'top 96%', to: 'bottom 78%' });
+  });
 }
 
 /** Blog, the latest note: it is rolled out like a sheet of paper. */
@@ -251,12 +255,12 @@ export function unroll(el: HTMLElement) {
     sheet.style.clipPath = k >= 1 ? '' : `inset(-1rem -100vw ${((1 - k) * 100).toFixed(2)}% -1rem)`;
     roll.style.transform = `translateY(${(k * el.clientHeight).toFixed(1)}px) scaleY(${mix(1, 0.25, k).toFixed(3)})`;
     roll.style.opacity = (1 - part(k, 0.9, 1)).toFixed(3);
-  }, { from: 'top 82%', to: 'bottom 62%' });
+  });
 }
 
 /** Blog post, "Read next": the corner of the page lifts. */
 export function peel(el: HTMLElement) {
-  scrub(el, (p) => el.style.setProperty('--peel', settle(p * 0.6).toFixed(4)), { from: 'top 70%', to: 'bottom 92%' });
+  scrub(el, (p) => el.style.setProperty('--peel', settle(p * 0.6).toFixed(4)));
   atEnd(() => el.style.removeProperty('--peel'));
 }
 
@@ -272,7 +276,7 @@ export function yours(el: HTMLElement) {
     if (p >= 1) { el.style.maskImage = 'none'; return; }
     const s = spot(), r = mix(s.r * 0.62, el.clientWidth * 1.5, soft(part(p, 0.3, 1)));
     el.style.maskImage = `radial-gradient(circle at ${s.x.toFixed(0)}px ${s.y.toFixed(0)}px, #000 ${r.toFixed(0)}px, rgb(0 0 0 / 0.16) ${(r * 1.5).toFixed(0)}px)`;
-  }, { from: 'top 68%', to: 'center 34%' });
+  });
 }
 
 /** Automation, "How a project runs": somebody walks from step to step. */
@@ -283,7 +287,7 @@ export function footsteps(el: HTMLElement) {
     const head = p * (n + 5);
     prints.forEach((f, i) => { const on = part(head, i, i + 0.6), old = part(head, i + 2, i + 6); f.style.opacity = (on * mix(1, 0.42, old)).toFixed(3); });
     steps.forEach((s, i) => dim(s, soft(part(p, i / steps.length - 0.02, i / steps.length + 0.14)), 0.2));
-  }, { from: 'top 80%', to: onPhone() ? 'bottom 72%' : 'bottom 58%' });
+  });
 }
 
 /** Home, everything on one floor: nine blocks rise, one after the other. Pointing at a name lifts its block. */

@@ -6,8 +6,8 @@ import Device from './Device.astro';
 import { dashboards as d } from '../../data/factory';
 ---
 
-<section class="seq seq--turns views" style="--room: 34svh" data-scene="studio" data-air='{"auraX":0.35,"floor":0}' data-seq="views">
-  <div class="seq__hold">
+<section class="seq seq--turns views" data-time="Automation: four views" data-enter="0.06" data-scene="studio" data-air='{"auraX":0.35,"floor":0}' data-seq="views">
+  <div class="seq__hold" data-hold>
     <div class="words only-wide">
       <h2>{d.title}</h2>
       <ol>{d.views.map((v, i) => <li data-active={i === 0 ? '' : undefined}><h3>{v.name}</h3><p>{v.text}</p></li>)}</ol>

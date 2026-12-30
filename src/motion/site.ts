@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { hasChosen, setSound } from '../audio/sound';
 import { mood, resetScore } from '../stage/score';
 import type { Stage } from '../stage';
+import { everyUnit, forget, measure, shareOf, type Unit } from '../lib/timing';
 import { watched } from '../lib/watch';
 import { startCursor } from './cursor';
 import { startForm } from './form';
@@ -16,6 +17,8 @@ import { ease, phone, time } from './tokens';
 gsap.registerPlugin(ScrollTrigger);
 gsap.ticker.lagSmoothing(0);
 ScrollTrigger.config({ ignoreMobileResize: true });
+// First where every section begins, holds and lets go (src/lib/timing.ts), then all the triggers that ask for it.
+ScrollTrigger.addEventListener('refreshInit', measure);
 
 /** Pages with something of their own to run. Loaded only when the page is opened. May return a clean-up function. */
 const extras: Record<string, () => Promise<{ default: () => void | (() => void) }>> = {
@@ -139,6 +142,16 @@ function choose(el: HTMLElement) {
 
 /* ---------- pages ---------- */
 
+/** Whatever makes a page longer or shorter after it was measured (a picture, a font, a message under a field), it is measured again. */
+let high = 0, again = 0;
+const grows = new ResizeObserver(([entry]) => {
+  const now = Math.round(entry!.contentRect.height);
+  if (Math.abs(now - high) < 2) return;
+  high = now;
+  clearTimeout(again);
+  again = window.setTimeout(() => { if (page && !isReduced()) ScrollTrigger.refresh(); }, 160);
+});
+
 /** Idle motion on panels runs only while they are on screen. */
 const onScreen = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-live', e.isIntersecting)), { rootMargin: '80px' });
 
@@ -187,6 +200,7 @@ async function build() {
     // On a phone the pictures are laid out differently, so they are set up again when a tablet is turned or a window crosses that line.
     const layouts = gsap.matchMedia();
     layouts.add({ small: phone, wide: `not all and ${phone}` }, () => {
+      if (measured) forget();
       if (measured) { if (phones.matches) stopSmoothScroll(); else startSmoothScroll(); void stage?.setPage(); requestAnimationFrame(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); }); }
       return sequences?.default();
     });
@@ -199,6 +213,10 @@ async function build() {
   // In the order of the page, and measured again once everything has arrived.
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
+  const main = document.querySelector<HTMLElement>('main')!;
+  high = Math.round(main.getBoundingClientRect().height);
+  grows.disconnect();
+  grows.observe(main);
   void all.then(() => { if (mine === visit) ScrollTrigger.refresh(); });
   // The light comes up once everything is in place.
   void ready.then(() => { if (mine === visit) gsap.to(mood, { dark: 0, duration: first ? 2.6 : 1.5, ease: 'power2.out', overwrite: true }); });
@@ -218,15 +236,17 @@ document.addEventListener('astro:before-swap', () => {
   lockScroll(false);
   page?.revert();
   page = null;
+  grows.disconnect();
   ScrollTrigger.getAll().forEach((t) => t.kill());
+  forget();
 });
 document.addEventListener('astro:page-load', startForm);
 document.addEventListener('astro:page-load', build);
 document.addEventListener('motion:change', build);
 startCursor();
 
-declare global { interface Window { __stage?: () => Stage | null; __scroll?: () => { name: string; el: Element; progress: number }[] } }
+declare global { interface Window { __stage?: () => Stage | null; __scroll?: () => { name: string; el: Element; progress: number; unit?: Unit }[] } }
 if (import.meta.env.DEV || debugging || new URLSearchParams(location.search).has('stage')) {
   window.__stage = () => stage;
-  window.__scroll = () => [...watched].map((w) => ({ name: w.name, el: w.el, progress: w.progress() }));
+  window.__scroll = () => [...everyUnit().map((u) => ({ name: u.name, el: u.pin ?? u.part ?? u.el, progress: shareOf(u), unit: u })), ...[...watched].map((w) => ({ name: w.name, el: w.el, progress: w.progress() }))];
 }

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Detect from '../../components/products/Detect.astro';
@@ -9,14 +10,20 @@ import { eidos } from '../../data/products';
 ---
 
 <Base title={pages.eidos.title} description={pages.eidos.summary} page="eidos" draft="src/data/pages.ts and src/data/products.ts">
+  <Hold name="Eidos: it finds seven things" only="phone">
   <Detect />
+  </Hold>
 
+  <Hold name="Eidos: three questions">
   <section class="section" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{eidos.asksTitle}</h2>
     <Rows kind="rack" items={eidos.asks} />
   </section>
+  </Hold>
 
+  <Hold name="Eidos: it starts with edges">
   <Edges />
+  </Hold>
 
   <Closing {...eidos.call} href="/contact" />
 </Base>

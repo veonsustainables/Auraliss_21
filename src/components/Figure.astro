@@ -20,17 +20,21 @@ interface Props {
   from?: 'left' | 'right' | 'back';
   /** They come over from their place in the section before, without leaving the window. Only where nothing is written between the two. */
   after?: boolean;
+  /** Phones: they act while they pass and do not wait for the hold of their section. */
+  alone?: boolean;
+  /** In a section that is higher than the window: it holds when this one can be seen completely. */
+  focus?: boolean;
   /** Only the Ayam page may go up to 1.2. */
   grow?: number;
   describe?: boolean;
   id?: string;
   class?: string;
 }
-const { who, left, right, actSmall, column, held, from = 'back', after, grow, describe, id, class: cls } = Astro.props;
+const { who, left, right, actSmall, column, held, from = 'back', after, alone, focus, grow, describe, id, class: cls } = Astro.props;
 const vars = Object.entries({ '--l': left, '--r': right, '--grow': grow }).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}:${v}`).join(';');
 ---
 
-<Mark actor={who} data-from={from} data-after={after ? '' : undefined} data-act-small={actSmall} id={id} describe={describe} style={vars || undefined} class:list={['figure', `figure--${who}`, { 'figure--column': column, 'figure--held': held }, cls]} />
+<Mark actor={who} data-from={from} data-after={after ? '' : undefined} data-alone={alone ? '' : undefined} data-focus={focus ? '' : undefined} data-act-small={actSmall} id={id} describe={describe} style={vars || undefined} class:list={['figure', `figure--${who}`, { 'figure--column': column, 'figure--held': held }, cls]} />
 
 <style is:global>
   .mark.figure { --tall: calc(var(--stature) * var(--grow, 1)); position: absolute; left: var(--l, auto); right: var(--r, auto); height: var(--tall); width: calc(var(--stature) * var(--grow, 1) * 0.6); top: calc(50% + var(--floor) - 50svh - var(--tall)); }

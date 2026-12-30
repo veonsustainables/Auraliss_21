@@ -1,6 +1,6 @@
 /** Home: the decoded statement, the shutter, the net of questions, the light over the team, the name that stretches. */
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { direct } from '../../stage/score';
 import { ease, time } from '../tokens';
 import { alive, all, atEnd, mix, onPhone, part, scrub, settle, soft, trace } from './kit';
 
@@ -45,10 +45,10 @@ export function decode(el: HTMLElement) {
     cursor.style.opacity = '1';
     cursor.style.height = `${r.height * 0.86}px`;
     cursor.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top + r.height * 0.08}px)`;
-  }, { from: 'top 78%', to: 'center 46%' });
+  });
 }
 
-/** A shutter opens on the scene. The scene behind it plays as it always did. */
+/** A shutter opens on the scene. Behind it are the two of them, and their turn comes when it is open. */
 export function iris(el: HTMLElement) {
   const clock = el.querySelector('[data-time]')!, two = (n: number) => String(Math.floor(n)).padStart(2, '0');
   el.style.visibility = 'visible';
@@ -63,7 +63,12 @@ export function iris(el: HTMLElement) {
     const f = p * 175;
     clock.textContent = `00:00:${two(f / 25)}:${two(f % 25)}`;
     el.style.visibility = p >= 1 ? 'hidden' : 'visible';
-  }, { from: 'top 96%', to: 'top 30%', trigger: el.parentElement! });
+  }, { span: [0, 0.24] });
+}
+
+/** A sheet of light passes over the motor, and the twin is there wherever it has been. */
+export function scan(el: HTMLElement) {
+  scrub(el, (p) => { const k = soft(part(p, 0.12, 0.86)); direct('motor', { scan: k }, el); direct('twin', { scan: k }, el); });
 }
 
 /** Points circle their question, and as they come closer they link. */
@@ -90,7 +95,7 @@ export function graph(el: HTMLElement) {
     }
     hubs.forEach((h, i) => { const s = settle(part(p, i * 0.06, 0.3 + i * 0.06)); h.g.style.opacity = String(s); });
   };
-  scrub(svg, (v) => { p = v; draw(); }, onPhone() ? { from: 'top 86%', to: 'bottom 78%' } : { from: 'top 82%', to: 'center 45%' });
+  scrub(svg, (v) => { p = v; draw(); });
   // It never stands quite still.
   if (!onPhone()) alive(svg, (t) => { spin = Math.sin(t * 0.21) * 0.11; if (p > 0) draw(); });
 }
@@ -108,10 +113,10 @@ export function sweep(el: HTMLElement) {
       f.style.setProperty('--sweep', `${(k * 100).toFixed(1)}%`);
       f.style.setProperty('--lit', String(Math.min(1, k * 12) * (1 - part(k, 0.9, 1))));
     }
-  }, { from: 'top 74%', to: 'top 22%' });
+  });
 }
 
-/** Scroll speed pulls the letters tall, each a little later than the one before. Then the lines come up. */
+/** Scroll speed pulls the letters tall, each a little later than the one before. Below them the lines are typed, one after the other. */
 export function wordmark(el: HTMLElement) {
   const letters = all(el, '.name span'), lines = all(el, 'li'), pull = letters.map(() => ({ v: 0, s: 0 })), small = onPhone();
   let last = scrollY, fast = 0;
@@ -131,7 +136,7 @@ export function wordmark(el: HTMLElement) {
   atEnd(() => letters.forEach((l) => { l.style.transform = ''; l.style.fontVariationSettings = ''; }));
   const tl = gsap.timeline({ paused: true });
   lines.forEach((li, i) => {
-    const what = li.querySelector('.what')!, state = li.querySelector('.state')!, dots = li.querySelector('.dots')!, full = what.textContent!, typed = { n: 0 }, at = i * 0.16;
+    const what = li.querySelector('.what')!, state = li.querySelector('.state')!, dots = li.querySelector('.dots')!, full = what.textContent!, typed = { n: 0 }, at = 0.05 + i * 0.34;
     atEnd(() => { what.textContent = full; });
     tl.set(li, { visibility: 'visible' }, at)
       .fromTo(typed, { n: 0 }, { n: full.length, duration: small ? 0.01 : full.length * 0.022, ease: 'none', onUpdate: () => { what.textContent = full.slice(0, Math.ceil(typed.n)) || '\u00a0'; } }, at)
@@ -139,5 +144,5 @@ export function wordmark(el: HTMLElement) {
       .fromTo(state, { opacity: 0 }, { opacity: 1, duration: time.react }, at + 0.28);
   });
   gsap.set(lines, { visibility: 'hidden' });
-  ScrollTrigger.create({ trigger: lines[0]!.parentElement!, start: 'top 84%', once: true, onEnter: () => tl.play() });
+  scrub(el, (p) => { tl.progress(p); });
 }

@@ -1,6 +1,7 @@
 ---
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
+import Hold from '../../components/Hold.astro';
 import Closing from '../../components/Closing.astro';
 import Mark from '../../components/Mark.astro';
 import Layers from '../../components/seq/Layers.astro';
@@ -28,7 +29,7 @@ const points: Record<string, string[]> = { automation: services.automation, elec
   </section>
 
   {offers.map((row, i) => (
-    <section class:list={['section', 'service', { 'service--flip': i % 2 }]} data-ground={i % 2 ? undefined : 'light'} data-scene={i % 2 ? 'silk' : 'day'}>
+    <Hold name={`Services: ${row.name}`} short><section class:list={['section', 'service', { 'service--flip': i % 2 }]} data-ground={i % 2 ? undefined : 'light'} data-scene={i % 2 ? 'silk' : 'day'}>
       <div class="sign">{i ? <div data-seq="emblem"><Emblem id={row.id} /></div> : <Glyph />}</div>
       <h2 class="offer" data-reveal data-quiet>{row.name}</h2>
       <div class="about">
@@ -36,19 +37,25 @@ const points: Record<string, string[]> = { automation: services.automation, elec
         <ul class="rows" data-rise="children">{points[row.id]!.map((point) => <li>{point}</li>)}</ul>
         <div data-rise><a class="button button--line" href={link(row.href)}>{row.label}</a></div>
       </div>
-    </section>
+    </section></Hold>
   ))}
 
+  <Hold name="Services: three layers">
   <Layers />
+  </Hold>
 
+  <Hold name="Services: which one first">
   <section class="section first" data-scene="still">
     <h2 class="title" data-reveal>{services.firstTitle}</h2>
     <dl class="rows" data-seq="sorted">
       {services.first.map((row) => <div><dt>{row.when}</dt><dd>Start with <a href={link(row.href)}>{row.start}</a></dd></div>)}
     </dl>
   </section>
+  </Hold>
 
+  <Hold name="Services: before and after">
   <Throughput />
+  </Hold>
 
   <Closing {...services.call} href='/contact' />
 </Base>
@@ -72,6 +79,9 @@ const points: Record<string, string[]> = { automation: services.automation, elec
   .about .rows { width: 100%; }
   .about .rows li { display: block; padding: var(--s3) 0; }
   .first { display: grid; gap: var(--s6); }
+  /* A low window: every sentence in one line, so that the title and all six stay on the screen while they find their order. */
+  @media (min-width: 64rem) and (max-height: 62rem) { .first { gap: var(--s5); } .first .rows > * { padding: 1.2rem 0; } }
+  @media (min-width: 64rem) and (max-height: 50rem) { .first { gap: var(--s4); } .first .rows > * { padding: 0.95rem 0; } .first dt { font-size: min(var(--size-heading), 3.6svh); } }
   dd a { color: var(--turquoise); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
   @media (max-width: 63.99rem) {
     .hero { grid-template-columns: minmax(0, 1fr); align-content: end; gap: var(--s3); padding-bottom: var(--s5); }

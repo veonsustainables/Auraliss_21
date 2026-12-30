@@ -2,16 +2,17 @@
  * What Ayam and Zyren have in common: where they stand, how they get there, and how one action turns into the next.
  *
  * Where: beside the block of text that is being read, in the place the layout keeps for them (src/components/Figure.astro). They scroll with it.
- * What: one action for each block (src/data/moments.ts), spread over the time the block is on the screen.
- * How: the scroll never sets a pose or a position. It only says which one is wanted. Every value then goes there by itself, softly and at a natural pace,
- * and there is only one thing that moves it. So a fast scroll cannot tear a movement, and after a long jump only the action of the block that is on the screen is seen.
+ * What: one action for each block (src/data/moments.ts). It begins when they can be seen and is played while the section holds, by the same number as everything else there (src/lib/timing.ts).
+ * How: the scroll never sets a pose or a position. It only says which one is wanted. Every value then goes there by itself, softly, about a sixth of a second later,
+ * and there is only one thing that moves it. So a fast scroll cannot tear a movement, and a section that has been passed is at its end.
  *
  * On top of that lies a small layer that never touches the rest: breathing, blinking, eyes that follow the mouse or a finger,
  * and clothes and jelly that swing after what has moved. When the scroll stops, only this layer goes on.
  */
 import { Group, Mesh, PlaneGeometry, ShaderMaterial, AdditiveBlending } from 'three';
 import type { Key, Moment } from '../../data/moments';
-import { ease, LINE, paced, trackOf, wayAt } from '../../lib/moment';
+import { ease, LINE, paced, wayAt } from '../../lib/moment';
+import { shareOf, spotOf } from '../../lib/timing';
 import { watch } from '../../lib/watch';
 import { Actor, type Block, type MarkData, type View } from '../actor';
 import type { ActorName } from '../score';
@@ -69,11 +70,9 @@ class Blink {
 const HEAD_X = (8.2 * Math.PI) / 180, HEAD_Y = (5 * Math.PI) / 180;
 
 /** Their pace in metres a second: across the page, and toward you. A brisk walk. */
-const PACE = { x: 2.7, z: 2.2 };
+const PACE = { x: 4.4, z: 4 };
 /** Another block takes over only when it is nearer by this much of the window, so that nothing flips back and forth between two. */
 const MARGIN = 0.06;
-/** While the page rushes past faster than this, in windows a second, they stay with what they are doing. The next action is the one of the block where the page comes to rest. */
-const RUSH = 1.5;
 /** Whoever stands higher than this is behind the header, and free to stand beside the next words. In pixels, see `--header-h`. */
 const HEADER = 78, HEADER_SMALL = 58;
 /** They step in when their feet are between these two heights of the window, seen from the top. */
@@ -117,30 +116,21 @@ export abstract class Living extends Actor {
   override setMarks(marks: MarkData[]) {
     super.setMarks(marks); this.first = true; this.shown.block = null;
     this.unwatch.forEach((f) => f());
-    this.unwatch = this.blocks.map((b) => watch({ name: `${this.name} ${b.el.dataset.act ?? b.el.closest<HTMLElement>('section')?.dataset.act ?? ''}`, el: b.el, progress: () => this.passed(b, innerHeight) }));
+    this.unwatch = this.blocks.map((b) => watch({ name: `${this.name} ${b.el.dataset.act ?? b.el.closest<HTMLElement>('section')?.dataset.act ?? ''}`, el: b.el, top: () => spotOf(b.unit, 'enter') + b.span[0] + 0.5, progress: () => this.passed(b) }));
   }
   private unwatch: (() => void)[] = [];
 
   /* ---------- which block ---------- */
 
-  /** How far a block is from being read, in pixels: 0 while the reading line is in it. */
-  private away(block: Block, H: number) {
-    const r = block.el.getBoundingClientRect(), line = H * LINE;
-    if (block.span) {
-      // Texts that take turns in a section that holds still. The scroll says whose turn it is.
-      const t = block.track!.getBoundingClientRect(), far = Math.max(0, t.top - line, line - t.bottom), p = trackOf(block.track!), [a, b] = block.span;
-      return far + Math.max(0, a - p, p - b) * H * 2 + (p >= a && p <= b ? 0 : 1);
-    }
-    return Math.max(0, r.top - line, line - r.bottom);
+  /** How far a block is from being read, in pixels: 0 while the reading line is in it. Where several texts pass the same picture, their share of the time says whose turn it is. */
+  private away({ el, unit, span: [a, b] }: Block, H: number) {
+    const many = b - a < 1, r = (many ? (unit.pin ?? el) : el).getBoundingClientRect(), line = H * LINE, far = Math.max(0, r.top - line, line - r.bottom);
+    if (!many) return far;
+    const p = shareOf(unit);
+    return far + Math.max(0, a - p, p - b) * H * 2 + (p >= a && p <= b ? 0 : 1);
   }
-  /** How far the block has passed: 0 when it begins to count, 1 when the next one does. At the top and at the end of the page the way is shorter. */
-  private passed(block: Block, H: number) {
-    if (block.track && !block.span) return paced(block.track);
-    if (block.span) { const [a, b] = block.span; return clamp((trackOf(block.track!) - a) / (b - a)); }
-    const line = H * LINE, r = block.el.getBoundingClientRect(), all = this.blocks, i = all.indexOf(block), box = (b: Block | undefined) => b && (b.track ?? b.el).getBoundingClientRect(), before = box(all[i - 1]), after = box(all[i + 1]);
-    const from = Math.min(H * 0.92, before ? line + Math.max(0, r.top - before.bottom) / 2 : H, r.top + scrollY), to = Math.max(H * 0.08, after ? line - Math.max(0, after.top - r.bottom) / 2 : 0, r.bottom - Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY));
-    return clamp((from - r.top) / Math.max(1, from - to + r.height));
-  }
+  /** How far the action of a block has come, 0 to 1. */
+  private passed({ unit, moment, span: [a, b] }: Block) { return moment.walks ? paced(unit.el) : clamp((shareOf(unit) - a) / (b - a)); }
   private get blocks() { return this.marks.flatMap((m) => m.blocks); }
 
   /* ---------- where ---------- */
@@ -150,13 +140,13 @@ export abstract class Living extends Actor {
   private next(mark: MarkData, small: boolean, step: 1 | -1) { const other = this.marks[this.marks.indexOf(mark) + step]; return !small && other && (step > 0 ? other : mark).after ? other : undefined; }
   /** Between two such places they stay on the floor in front of you, and cross over while the words go on. */
   private standing(mark: MarkData, small: boolean): Spot {
-    const here = this.spotOf(mark), rest = (m: MarkData, s: Spot) => s.y - m.hold.getBoundingClientRect().top, between = (a: MarkData, sa: Spot, b: MarkData, sb: Spot): Spot => {
-      const from = rest(a, sa), to = b.holds ? rest(b, sb) : from, t = clamp((from - sa.y) / Math.max(1, sb.y - sa.y + from - to)), k = ramp(0.06, 0.94, t);
+    const here = this.spotOf(mark), rest = (m: MarkData, s: Spot) => (m.hold ? s.y - m.hold.pin!.getBoundingClientRect().top + m.hold.stick : s.y - m.section.getBoundingClientRect().top), between = (a: MarkData, sa: Spot, b: MarkData, sb: Spot): Spot => {
+      const from = rest(a, sa), to = b.hold ? rest(b, sb) : from, t = clamp((from - sa.y) / Math.max(1, sb.y - sa.y + from - to)), k = ramp(0.06, 0.94, t);
       return { x: mix(sa.x, sb.x, k), y: t >= 1 ? sb.y : t <= 0 ? sa.y : mix(from, to, t), scale: mix(sa.scale, sb.scale, k) };
     };
     const after = this.next(mark, small, 1), before = this.next(mark, small, -1);
     if (after && here.y < rest(mark, here) - 0.5) return between(mark, here, after, this.spotOf(after));
-    if (before) { const s = this.spotOf(before); if (!mark.holds || here.y > rest(mark, here) + 0.5) return between(before, s, mark, here); }
+    if (before) { const s = this.spotOf(before); if (!mark.hold || here.y > rest(mark, here) + 0.5) return between(before, s, mark, here); }
     return here;
   }
 
@@ -167,8 +157,6 @@ export abstract class Living extends Actor {
     const mine = this.mark && near(this.mark).some(seen) ? near(this.mark) : null, places = mine ?? this.marks.filter(seen);
     let block: Block | null = null, best = Infinity;
     for (const m of places) for (const b of m.blocks) { const d = this.away(b, H) + (b === shown.block ? -MARGIN * H : 0); if (d < best) { best = d; block = b; } }
-    const rush = !still && !!mine && !!shown.block && Math.abs(view.flow) > H * RUSH * Math.max(dt, 0.004) && mine.some((m) => m.blocks.includes(shown.block!));
-    if (rush) block = shown.block;
     const mark = block && places.find((m) => m.blocks.includes(block!))!;
     if (!mark || !block) { this.mark = null; shown.block = null; this.came = false; this.first = false; this.present(false); return; }
 
@@ -179,7 +167,7 @@ export abstract class Living extends Actor {
     this.mark = mark;
     this.present(true);
 
-    const moment = block.moment, p = mark.at ?? (rush && !(block.track && !block.span) ? shown.far : this.passed(block, H)), wish = wishOf(moment, p), at = this.at, box = moment.walks ? mark.el.getBoundingClientRect() : null, left = box?.left ?? 0;
+    const moment = block.moment, p = mark.at ?? this.passed(block), wish = wishOf(moment, p), at = this.at, box = moment.walks ? mark.el.getBoundingClientRect() : null, left = box?.left ?? 0;
     live.still = still;
     if (block !== shown.block && !arrives && !still) this.blink.now();
     Object.assign(shown, { moment, block, far: p });
@@ -201,7 +189,7 @@ export abstract class Living extends Actor {
     } else if (resized) { at.x = goalX; at.vx = 0; }
     else if (dt > 0) {
       // The walk already has its own pace. Here only the rest is taken out of it.
-      const [x, vx] = ease(at.x, at.vx * k, goalX, box ? 30 : 11.5, dt, PACE.x * k * (box ? 2 : 1)), [z, vz] = ease(at.z, at.vz, goalZ, 11.5, dt, PACE.z);
+      const [x, vx] = ease(at.x, at.vx * k, goalX, box ? 30 : 17, dt, PACE.x * k * (box ? 2 : 1)), [z, vz] = ease(at.z, at.vz, goalZ, 17, dt, PACE.z);
       at.x = x; at.vx = vx / k; at.z = z; at.vz = vz;
     }
     at.edge = goalX - at.x; at.deep = goalZ - at.z; at.left = left; at.walks = !!box;

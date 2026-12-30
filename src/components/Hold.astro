@@ -1,0 +1,20 @@
+---
+/**
+ * A section that holds still while its movement is played: <Hold name="…"><section>…</section></Hold>, with exactly one element in it.
+ * It adds room below the section, about 70 % of the window on a laptop and 50 % on a phone, and nothing else changes. The rule is in src/lib/timing.ts.
+ * If the section is higher than the window, it holds as soon as who acts in it can be seen completely (or what is marked with `data-focus`).
+ */
+interface Props {
+  /** For the debug mode and the tests. */
+  name: string;
+  /** Only a small sign is drawn: a shorter hold. */
+  short?: boolean;
+  /** Where it holds. `phone`: on a laptop the picture in it stays by itself while the words scroll. `wide`: on a phone every part has its own time. */
+  only?: 'phone' | 'wide';
+  /** How much is played while it comes in, when the usual 12 % would already be a whole step. */
+  enter?: number;
+}
+const { name, short, only, enter } = Astro.props;
+---
+
+<div class:list={['hold', { 'hold--short': short, 'hold--phone': only === 'phone', 'hold--wide': only === 'wide' }]} data-time={name} data-enter={enter}><slot /></div>

@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { direct } from '../../stage/score';
 import { alive, all, atEnd, mix, onPhone, part, scrub, settle, show, soft, trace } from './kit';
 
-/** Every line is said as it comes up, and runs across to the other one. */
+/** One line is said after the other, and each runs across to the other one. */
 export function talk(el: HTMLElement) {
   const lines = all(el, 'li').map((li) => ({ li, right: li.dataset.who === 'zyren', words: li.querySelector('p')!, line: li.querySelector<SVGPathElement>('path')!, spark: li.querySelector<HTMLElement>('i')!, svg: li.querySelector('svg')! }));
   atEnd(() => lines.forEach((q) => { q.words.style.cssText = q.spark.style.cssText = ''; trace(q.line, 1); }));
@@ -15,7 +15,7 @@ export function talk(el: HTMLElement) {
     q.spark.style.transform = `translateX(${((q.right ? 1 - run : run) * q.svg.clientWidth - 5).toFixed(1)}px)`;
     q.spark.style.opacity = run > 0.01 && run < 0.99 ? '1' : '0';
   };
-  lines.forEach((q) => scrub(q.li, (p) => say(q, p), { from: 'top 86%', to: 'top 52%' }));
+  lines.forEach((q, i) => scrub(q.li, (p) => say(q, p), { span: [0.04 + (i / lines.length) * 0.92, 0.08 + ((i + 1) / lines.length) * 0.92] }));
 }
 
 export function orbits(el: HTMLElement) {
@@ -57,11 +57,17 @@ export function orbits(el: HTMLElement) {
   alive(el, (_t, dt) => { turn += dt * 0.22; draw(); });
 }
 
+/** The machine opens while its section holds, and its parts stand free. */
+export function open(el: HTMLElement) {
+  const mark = all(el, '.mark').find((m) => m.getClientRects().length)!, from = (JSON.parse(mark.dataset.ask!) as { yaw: number }).yaw;
+  scrub(el, (p) => direct('motor', { apart: soft(part(p, 0.1, 0.84)), yaw: mix(from, -20, soft(p)) }, el));
+}
+
 export function measure(el: HTMLElement) {
   const groups = all<SVGGElement>(el, '[data-dimension]'), labels = all(el, '.label'), svg = el.querySelector('svg')!;
-  // The same machine stands open in the section above. Here it is closed and seen from the side.
+  // The same machine stands open in the section above. Here it is closed and seen from the side, and no part of it is picked out.
   // On a phone it is a second one, because both can be on the screen together.
-  if (!onPhone()) ScrollTrigger.create({ trigger: el, start: 'top 96%', onEnter: () => direct('motor', { apart: 0, yaw: -4, focus: 0 }), onLeaveBack: () => direct('motor', { apart: 1, yaw: -20 }) });
+  direct('motor', { focus: 0 }, el);
   atEnd(() => groups.forEach((g) => all<SVGElement>(g, '.tip').forEach((t) => { t.style.opacity = ''; })));
   scrub(svg, (p) => groups.forEach((g, i) => {
     const a = 0.08 + i * 0.26, lead = settle(part(p, a, a + 0.2)), line = settle(part(p, a + 0.1, a + 0.36)), end = part(p, a + 0.2, a + 0.28);
@@ -69,7 +75,7 @@ export function measure(el: HTMLElement) {
     all<SVGPathElement>(g, '.half').forEach((l) => trace(l, line));
     all<SVGElement>(g, '.tip').forEach((t) => { t.style.opacity = String(end); });
     show(labels[i]!, soft(part(p, a + 0.16, a + 0.3)), 0);
-  }), onPhone() ? { from: 'top 88%', to: 'bottom 62%' } : { from: 'top 70%', to: 'center 46%' });
+  }));
 }
 
 export function tree(el: HTMLElement) {
@@ -84,7 +90,7 @@ export function tree(el: HTMLElement) {
     // First down, then across.
     lines.forEach((l, i) => { const k = soft(part(p, 0.07 + i * 0.085, 0.17 + i * 0.085)), down = Math.min(1, k * 2), across = Math.max(0, k * 2 - 1); l.style.clipPath = k >= 1 ? '' : `inset(-2px ${(100 - Math.max(8, across * 100)).toFixed(0)}% ${(100 - down * 100).toFixed(0)}% -2px)`; });
   };
-  scrub(box, grow, { from: 'top 78%', to: 'bottom 80%' });
+  scrub(box, grow);
 }
 
 /** The wheel follows the scroll only a little. At each third it jumps to the next role and springs into place. */
@@ -98,8 +104,7 @@ export function dial(el: HTMLElement) {
     wheel.style.transform = `rotate(${(60 - 60 * swing(turns[0]!) - 120 * (swing(turns[1]!) + swing(turns[2]!))).toFixed(2)}deg)`;
     bolt.style.transform = moving === undefined ? '' : `translateY(${(-16 * Math.min(1, moving * 6, (1 - moving) * 6)).toFixed(1)}px)`;
     mark(rows, 'data-active', i); mark(names, 'data-active', i); mark(parts, 'data-on', moving === undefined ? i : -1);
-    // On a phone the words stand under the wheel, and both are on the screen together.
-  }, onPhone() ? { from: 'top 66%', to: 'top 14%', trigger: el.querySelector('.face')! } : {});
+  });
 }
 
 export function gates(el: HTMLElement) {
