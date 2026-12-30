@@ -1,0 +1,1 @@
+import{n as e,t}from"./preference.BNT4JvOQ.js";var n=()=>document.querySelectorAll(`[data-motion-switch]`).forEach(e=>e.setAttribute(`aria-checked`,String(t())));document.addEventListener(`click`,n=>{n.target.closest(`[data-motion-switch]`)&&e(!t())}),document.addEventListener(`astro:page-load`,n),document.addEventListener(`motion:change`,n);

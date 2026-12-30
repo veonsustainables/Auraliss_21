@@ -1,0 +1,1 @@
+var e=()=>document.documentElement.dataset.motion===`reduce`;function t(e){document.documentElement.dataset.motion=e?`reduce`:`full`;try{localStorage.setItem(`auraliss-motion`,e?`reduce`:`full`)}catch{}document.dispatchEvent(new CustomEvent(`motion:change`))}export{t as n,e as t};

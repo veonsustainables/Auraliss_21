@@ -1,0 +1,6 @@
+import{S as e,m as t,u as n,v as r}from"./stage.D8-WfhsE.js";import{a as i,r as a}from"./actor.DZOyGwgr.js";var o={white:{color:new t(.9,.92,.92),roughness:.36,clearcoat:.9,clearcoatRoughness:.12},black:{color:new t(.085,.092,.092),roughness:.46,metalness:.9,clearcoat:.4,clearcoatRoughness:.2},steel:{color:new t(.56,.58,.58),roughness:.26,metalness:1},dark:{color:new t(.014,.015,.015),roughness:.6,metalness:.3}},s=()=>({uHot:{value:0},uScan:{value:-9},uSpot:{value:0},uSplit:{value:0}});function c(e,t,n,r){return i(t,n,o[e],{uniforms:r,declare:`uniform float uHot, uScan, uSpot, uSplit;`,glow:`
+      if (uSplit > 0.5 && vAcross - uSpot - uScan > 0.0) discard;
+      float edge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.4);
+      glow = ${a(2.4)} * edge * uHot;
+      float sheet = abs(vAcross - uSpot - uScan);
+      glow += ${a(7)} * exp(-sheet * sheet * 5200.0) + ${a(.5)} * exp(-sheet * 16.0) * step(-8.0, uScan);`})}function l(t,n,i,a,o,l){let u=t[n],d=s(),f=new e(u.geometry,c(i,a,o,d)),p=new r;return f.scale.setScalar(u.size),f.frustumCulled=!1,p.add(f),l.add(p),{group:p,mesh:f,light:d}}function u(e,t=1){return e.setAttribute(`aOpen`,new n(new Float32Array(e.attributes.position.count).fill(t),1)),e}export{s as i,c as n,u as r,l as t};
