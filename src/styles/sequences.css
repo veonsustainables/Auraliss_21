@@ -40,7 +40,7 @@ html[data-motion='reduce'] .seq__hold, html:not(.js) .seq__hold { position: rela
 
 /* Words that take turns in one place, in scenes that hold still. Without motion they stand below each other. */
 .captions { display: grid; }
-.captions > * { grid-area: 1 / 1; display: grid; gap: var(--s3); align-content: start; justify-items: start; transition: opacity 0.45s, transform var(--t-ui) var(--ease-settle), visibility 0s; }
+.captions > * { grid-area: 1 / 1; display: grid; gap: var(--s3); align-content: start; justify-items: start; transition: opacity var(--t-step), transform var(--t-step) var(--ease-settle), visibility 0s; }
 html.js:not([data-motion='reduce']) .captions > :not([data-active]) { opacity: 0; visibility: hidden; transform: translateY(1.25rem); transition: opacity 0.25s, transform 0.25s, visibility 0s 0.25s; }
 html[data-motion='reduce'] .captions, html:not(.js) .captions { gap: var(--s5); }
 html[data-motion='reduce'] .captions > *, html:not(.js) .captions > * { grid-area: auto; }

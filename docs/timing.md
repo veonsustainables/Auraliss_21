@@ -54,14 +54,36 @@ A title has to stay on the screen while its section holds. A few sections were a
 - "The work and the decision, in one place": Ayam stands 1 % of the window further left. He rests there with his sunglasses now, and they touched the "i" at 1440 x 900.
 - Home on a phone: the app with the live data waits half lit below the pump from the beginning of the hold and lights up when the data arrive. Before, there was nothing to read beside Ayam until then.
 
+- Texts that take turns, and marks that light up with the scroll, took 0.35 to 0.9 s for it. All of them take 0.3 s now (`--t-step` in `src/styles/tokens.css`). Hover effects, the menu and the header have kept their time.
+- Blog on a phone: the notes that float before they are sorted stay a little nearer to their place, because one line was cut at the edge. Ayam's list of parts is complete from the beginning on a phone held sideways, where it is higher than the window.
+
 Colours, words, characters and everything else are as they were.
 
 ## Exceptions
 
 - **Eleven sections are higher than the screen of a phone.** There the title has scrolled past when the section holds. The picture and whoever acts are in view: the hand-off and "What they work with" on Agents, Automation, the digital twin, nine blocks and the notes on Home, "Listen in" on Products, the twin on Auraflow, the seven things on Eidos, "Which one first?" on Services, and the alert on Automation.
 - **A phone held sideways** is only 390 px high. The drawing at the beginning of Eidos fills it alone, so its title is not there while it holds. On Automation the three choices stand partly below the window while Zyren acts.
-- **A pose is there within 0.3 s**, which means nine tenths of it. The last small rest of a movement settles after that, half a second after the scroll stops at the latest. If you jump over a third of Zyren's walk at once, she needs about 0.6 s, because she puts one foot in front of the other.
+- **A pose is there within 0.3 s**, which means nine tenths of it. The last small rest of a movement settles after that, half a second after the scroll stops at the latest. With a wheel or a finger Zyren keeps up on her walk as well. Only a jump over a third of it at once takes her longer, about 0.6 s on a laptop and up to 0.85 s on a phone, because she has to walk the way.
 - **Between two sections** there are up to five small wheel steps (500 px, seven on a phone) in which the finished section leaves and the next title comes in, and nothing else happens.
+
+## Everything else that was tested
+
+On the finished build, 30 December 2026.
+
+| Test | What it looks at | Result |
+|---|---|---|
+| `qa/travel.mjs` | Ayam and Zyren with a wheel, a finger and flings, 1440 x 900 and 390 x 844 | steps 68 of 68, flings 626 of 626, never over words 865 of 865, never without words 11 of 11 |
+| `qa/live.mjs` | eyes on the mouse and the finger, first screens, reload, resize | eyes 216 of 216, touch 12 of 12, first screens 34 of 34, resize 155 of 155, reload 33 of 33 |
+| `qa/overlaps.mjs` | words on words and lines cut off, 19 pages at 8 window sizes | 152 of 152 |
+| `qa/steps.mjs` | every wheel step brings something, laptop and phone | passed, with the stretches between two sections named above |
+| `qa/pages.mjs` | links, width, console, 1440 x 900 and 390 x 844 | passed |
+| `qa/phone.mjs` | six phone and tablet sizes, also sideways | passed |
+| `qa/header.mjs`, `qa/menu.mjs`, `qa/visit.mjs`, `qa/products.mjs` | header, menus, going from page to page, the six products | passed |
+| `qa/health.mjs` | every page like a visitor, in the engines of Chrome, Firefox and Safari | Safari's engine passed on all 19 pages at both sizes. Firefox passed too, one page only when it was opened alone, because three test programs were running at once |
+| `qa/fling.mjs` | what has been flung past is finished, and how late a pose is | everything flung past is finished and stays so. 120 of 124 sudden jumps are caught up within 0.3 s, all but Zyren's walk |
+| `qa/smooth.mjs` | pictures a second with a processor four times slower | 60 on a phone, 59 on a laptop, as before |
+
+Not tested: a real phone and a real Safari. Phones were imitated, and Safari's engine runs here on Windows.
 
 ## Every section, measured
 

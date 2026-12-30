@@ -131,7 +131,7 @@ html.stage-on .mark img, html.stage-wait .mark img { display: none; }
 :is(.shot--along, .shot--intro) [data-steps] { padding-bottom: 24svh; }
 /* Four steps: a little closer together, so that the picture never stays for more than one window. */
 @media (min-width: 64rem) { .shot--along [data-steps]:has(> :nth-child(4)) { --gap: 40svh; padding-bottom: 22svh; } }
-.step { transition: opacity 0.7s ease-out; }
+.step { transition: opacity var(--t-step) ease-out; }
 .step h2 { font-size: var(--size-title); max-width: 13ch; }
 html.js:not([data-motion='reduce']) .step:not([data-active]) { opacity: 0.22; }
 

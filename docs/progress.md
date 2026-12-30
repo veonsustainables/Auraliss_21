@@ -12,7 +12,7 @@ On the branch `scroll-timing`, from the tag `before-timing`. The rule, the cause
 | 1. Find the cause | done. `?debug=scroll` shows every section with its percentage and marks |
 | 2. One timing rule for every scroll animation | done, for the page and for both characters |
 | 3. Short holds | done. 70 % of the window on a laptop, 50 % on a phone, never more than one window |
-| 4. Fast scrolling | done. A pose is at most 0.3 s behind, and what has been flung past is finished |
+| 4. Fast scrolling | done. A pose is at most 0.3 s behind, except after a jump over a third of Zyren's walk. What has been flung past is finished |
 | 5. Tests | done, see the tables in [timing.md](timing.md) |
 
 ## The website on a phone, 30 December 2026

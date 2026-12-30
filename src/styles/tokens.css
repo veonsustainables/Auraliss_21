@@ -57,6 +57,8 @@
   /* Motion. Keep in step with src/motion/tokens.ts */
   --t-react: 0.2s;
   --t-ui: 0.6s;
+  /* What changes with the scroll: a text that takes its turn, a mark that lights up. Never slower, or it is late (docs/timing.md). */
+  --t-step: 0.3s;
   --t-reveal: 1.25s;
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 

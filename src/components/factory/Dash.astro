@@ -58,14 +58,14 @@ const rows = [[0, 34, 38, 100], [0, 62, 70, 100], [8, 46, 52, 88], [0, 100]];
   header { display: flex; align-items: center; gap: 2em; }
   .brand { font-weight: 400; letter-spacing: 0.08em; }
   nav { display: flex; gap: 1.6em; }
-  nav span { color: var(--turquoise-25); opacity: 0.55; padding-bottom: 0.3em; border-bottom: 1.5px solid transparent; transition: opacity var(--t-ui), border-color var(--t-ui); }
+  nav span { color: var(--turquoise-25); opacity: 0.55; padding-bottom: 0.3em; border-bottom: 1.5px solid transparent; transition: opacity var(--t-step), border-color var(--t-step); }
   nav [data-active] { opacity: 1; border-color: var(--turquoise); }
   .live { margin-left: auto; font-style: normal; display: inline-flex; align-items: center; gap: 0.5em; color: var(--turquoise); }
   .live i { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--turquoise); }
   html:not([data-motion='reduce']) [data-alive] .live i { animation: pulse 2.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.25; } }
   .panes { position: relative; overflow: clip; }
-  section { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 1em; opacity: 0; transform: translateX(6%); transition: opacity 0.45s, transform var(--t-ui) var(--ease-settle); pointer-events: none; }
+  section { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 1em; opacity: 0; transform: translateX(6%); transition: opacity var(--t-step), transform var(--t-step) var(--ease-settle); pointer-events: none; }
   section[data-active] { opacity: 1; transform: none; }
   .dash--app section { grid-template-columns: 1fr; grid-auto-rows: auto; align-content: start; }
   h4 { font-size: 1.5em; font-weight: var(--weight-display); letter-spacing: -0.02em; margin: 0; }

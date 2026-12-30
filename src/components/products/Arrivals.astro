@@ -31,7 +31,7 @@ const a = copy.arrivals;
   .captions h2 { max-width: 18ch; }
   .plates { position: absolute; left: 0; right: 0; bottom: 13svh; height: min(48svh, 32rem); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9vw; perspective: 90rem; }
   li { position: relative; transform-style: preserve-3d; }
-  a { position: relative; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: var(--s2); align-items: end; padding: 1.1vw; border-radius: 0.25rem 1.25rem 0.25rem 1.25rem; background: linear-gradient(rgb(4 26 24 / 0.92), rgb(0 6 6 / 0.94)); box-shadow: inset 0 0 0 1px var(--line); overflow: clip; transition: box-shadow 0.5s, background-color 0.5s; color: var(--white); }
+  a { position: relative; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: var(--s2); align-items: end; padding: 1.1vw; border-radius: 0.25rem 1.25rem 0.25rem 1.25rem; background: linear-gradient(rgb(4 26 24 / 0.92), rgb(0 6 6 / 0.94)); box-shadow: inset 0 0 0 1px var(--line); overflow: clip; transition: box-shadow var(--t-step), background-color var(--t-step); color: var(--white); }
   li :global(.emblem) { align-self: center; justify-self: center; width: min(100%, 24svh); }
   li :global(.trace) { stroke-dasharray: none; stroke-width: 1.6; }
   .name { font-size: clamp(1.05rem, 1.55vw, 1.9rem); font-weight: var(--weight-display); letter-spacing: -0.02em; line-height: 1.1; }

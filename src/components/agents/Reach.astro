@@ -55,7 +55,7 @@ const y = (i: number) => (i + 1) * 100 - 8;
     .board { height: auto; }
     svg, .who { display: none; }
     .names { position: relative; inset: auto; grid-auto-rows: auto; gap: 1.5rem; }
-    li { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; align-content: start; padding: 0.1rem 0 0.2rem 1.15rem; border-left: 3px solid var(--line); transition: border-color 0.5s; }
+    li { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; align-content: start; padding: 0.1rem 0 0.2rem 1.15rem; border-left: 3px solid var(--line); transition: border-color var(--t-step); }
     li[data-lit] { border-color: var(--turquoise); }
     li h3 { text-align: left; order: -1; font-size: 1.5rem; } li h3 a { display: flex; align-items: center; min-height: 2.75rem; padding: 0; }
     li p { line-height: 1.4; } li p:empty { display: none; }

@@ -9,9 +9,9 @@
 /* What we connect: two ends of a cable, and a plug. */
 .moving--plugs .rows > * { border-color: transparent; overflow-x: clip; }
 .moving--plugs .rows > :last-child { border-bottom-color: var(--line); }
-.cord { position: absolute; top: -1px; width: 50%; height: 2px; background: var(--line-strong); transition: background-color 0.5s; }
+.cord { position: absolute; top: -1px; width: 50%; height: 2px; background: var(--line-strong); transition: background-color var(--t-step); }
 .cord--a { left: 0; } .cord--b { right: 0; }
-.cord::after { content: ''; position: absolute; top: 50%; translate: 0 -50%; width: 1.7rem; height: 1rem; background: var(--black); transition: background-color 0.5s; }
+.cord::after { content: ''; position: absolute; top: 50%; translate: 0 -50%; width: 1.7rem; height: 1rem; background: var(--black); transition: background-color var(--t-step); }
 .cord--a::after { right: 0; border-radius: 0.5rem 0.12rem 0.12rem 0.5rem; }
 .cord--b::after { left: 0; border-radius: 0.12rem 0.5rem 0.5rem 0.12rem; }
 .cord--a::before { content: ''; position: absolute; right: -0.55rem; top: 50%; translate: 0 -50%; width: 0.6rem; height: 0.52rem; border-block: 0.13rem solid var(--black); }
@@ -50,11 +50,11 @@
 .moving--unfold .rows > * { transform-origin: 50% 0; }
 
 /* What we look after: every row has its switch. */
-.switch { height: 1.7rem !important; border-radius: 1rem; box-shadow: inset 0 0 0 1.5px var(--line-strong); transition: background-color 0.35s, box-shadow 0.35s; }
-.switch b { position: absolute; left: 0.28rem; top: 0.28rem; width: 1.14rem; height: 1.14rem; border-radius: 50%; background: var(--turquoise-50); transition: translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.35s; }
+.switch { height: 1.7rem !important; border-radius: 1rem; box-shadow: inset 0 0 0 1.5px var(--line-strong); transition: background-color var(--t-step), box-shadow var(--t-step); }
+.switch b { position: absolute; left: 0.28rem; top: 0.28rem; width: 1.14rem; height: 1.14rem; border-radius: 50%; background: var(--turquoise-50); transition: translate var(--t-step) cubic-bezier(0.3, 1.6, 0.5, 1), background-color var(--t-step); }
 [data-on] > .switch { background: var(--turquoise); box-shadow: inset 0 0 0 1.5px var(--turquoise), 0 0 1.8rem rgb(44 221 203 / 0.45); }
 [data-on] > .switch b { translate: 1.7rem 0; background: var(--black); }
-.moving--switches .rows > * { transition: opacity 0.4s; }
+.moving--switches .rows > * { transition: opacity var(--t-step); }
 
 @media (max-width: 63.99rem) {
   .moving:is(.moving--undo, .moving--eyes, .moving--switches) dd { padding-right: 0; }
